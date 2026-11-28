@@ -1,0 +1,7 @@
+.seek {position:relative;display:flex;align-items:center;min-width:0;min-height:44px;width:100%;color:var(--primary);}
+.rail {height:4px;width:100%;overflow:hidden;background:color-mix(in srgb,currentColor 28%,transparent);border-radius:20px;}
+.fill {display:block;width:var(--seek-progress);height:100%;background:currentColor;border-radius:inherit;}
+.thumb {position:absolute;left:var(--seek-progress);top:50%;width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;background:currentColor;box-shadow:0 1px 4px rgb(0 0 0 / 20%);pointer-events:none;}
+.seek input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:none;cursor:pointer;}
+.seek:focus-within {outline:2px solid currentColor;outline-offset:3px;border-radius:8px;}
+.seek:has(input:disabled) {opacity:.4;}

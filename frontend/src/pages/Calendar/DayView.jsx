@@ -3,7 +3,7 @@ import { eventsOn } from "./data";
 import { t } from "../../i18n";
 import styles from "./Calendar.module.css";
 
-const hours = Array.from({ length: 16 }, (_, i) => i + 8);
+const hours = Array.from({ length: 24 }, (_, i) => i);
 
 export default function DayView({ selected, extra }) {
   const dayEvents = eventsOn(selected, extra);

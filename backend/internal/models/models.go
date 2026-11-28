@@ -40,6 +40,7 @@ func FormatDate(t *time.Time) *string {
 // --- Пользователь и его личные данные (0001_create_users.sql) ---
 
 type User struct {
+	LastSeenAt      *time.Time
 	ID              uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
 	Email           string
 	EmailVerifiedAt *time.Time
@@ -140,6 +141,7 @@ func (RefreshToken) TableName() string { return "refresh_tokens" }
 // --- Семья (0002_create_families.sql) ---
 
 type Family struct {
+	AvatarURL      *string
 	ID             uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
 	Name           string
 	Timezone       string `gorm:"default:Europe/Moscow"`
@@ -246,15 +248,17 @@ func (Transaction) TableName() string { return "transactions" }
 // --- Календарь (0006_create_events.sql) ---
 
 type Event struct {
-	ID          uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
-	FamilyID    uuid.UUID
-	CreatedBy   *uuid.UUID
-	Title       string
-	Description *string
-	StartsAt    time.Time
-	EndsAt      *time.Time
-	Place       *string
-	CreatedAt   time.Time `gorm:"default:now();autoCreateTime:false"`
+	ID              uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
+	FamilyID        uuid.UUID
+	CreatedBy       *uuid.UUID
+	ReminderMinutes *int
+	Recurrence      string `gorm:"type:jsonb"`
+	Title           string
+	Description     *string
+	StartsAt        time.Time
+	EndsAt          *time.Time
+	Place           *string
+	CreatedAt       time.Time `gorm:"default:now();autoCreateTime:false"`
 
 	Members []EventMember `gorm:"foreignKey:EventID"`
 }
@@ -296,14 +300,15 @@ func (ChatMember) TableName() string { return "chat_members" }
 // удалённые сообщения должны оставаться в ленте как «Сообщение удалено», а gorm.DeletedAt
 // прятал бы их из всех запросов.
 type Message struct {
-	Details   string    `gorm:"type:jsonb;default:'{}'"`
-	ID        uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
-	ChatID    uuid.UUID
-	UserID    *uuid.UUID
-	Text      string
-	CreatedAt time.Time `gorm:"default:now();autoCreateTime:false"`
-	EditedAt  *time.Time
-	DeletedAt *time.Time
+	ReactionVersion int64
+	Details         string    `gorm:"type:jsonb;default:'{}'"`
+	ID              uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
+	ChatID          uuid.UUID
+	UserID          *uuid.UUID
+	Text            string
+	CreatedAt       time.Time `gorm:"default:now();autoCreateTime:false"`
+	EditedAt        *time.Time
+	DeletedAt       *time.Time
 }
 
 func (Message) TableName() string { return "messages" }

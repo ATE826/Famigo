@@ -2,6 +2,9 @@ package calendar
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/ATE826/Famigo/backend/internal/models"
+	"gorm.io/gorm/clause"
 	"time"
 
 	"github.com/google/uuid"
@@ -76,4 +79,42 @@ func (s *Service) Delete(ctx context.Context, familyID, userID uuid.UUID, role s
 		return httpx.Forbidden("Удалить чужое событие могут только владелец и администраторы")
 	}
 	return remove(db, familyID, eventID)
+}
+
+func (s *Service) Update(ctx context.Context, familyID, userID uuid.UUID, role string, id uuid.UUID, in eventInput) (Event, error) {
+	db := s.db.WithContext(ctx)
+	err := db.Transaction(func(tx *gorm.DB) error {
+		var row models.Event
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("family_id=? AND id=?", familyID, id).Take(&row).Error; err != nil {
+			return errNotFound
+		}
+		if (row.CreatedBy == nil || *row.CreatedBy != userID) && !families.CanManage(role) {
+			return httpx.Forbidden("Изменять событие может автор, администратор или владелец")
+		}
+		n, err := countFamilyMembers(tx, familyID, in.MemberIDs)
+		if err != nil {
+			return err
+		}
+		if n != len(in.MemberIDs) {
+			return httpx.Validation(map[string]string{"memberIds": "Участники должны быть из вашей семьи"})
+		}
+		raw, _ := json.Marshal(in.Recurrence)
+		if err = tx.Model(&row).Updates(map[string]any{"title": in.Title, "description": in.Description, "starts_at": in.StartsAt, "ends_at": in.EndsAt, "place": in.Place, "reminder_minutes": in.ReminderMinutes, "recurrence": string(raw)}).Error; err != nil {
+			return err
+		}
+		if err = tx.Where("event_id=?", id).Delete(&models.EventMember{}).Error; err != nil {
+			return err
+		}
+		for _, user := range in.MemberIDs {
+			if err = tx.Create(&models.EventMember{EventID: id, UserID: user}).Error; err != nil {
+				return err
+			}
+		}
+		// Keep already delivered occurrences: editing a title must not resend reminders.
+		return nil
+	})
+	if err != nil {
+		return Event{}, err
+	}
+	return get(db, familyID, id)
 }

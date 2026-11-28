@@ -28,7 +28,7 @@ function Family() {
       <Card flush>
         {members.map((m) => (
           <Link key={m.id} to={`/more/family/${m.id}`} className={styles.row}>
-            <Avatar letter={m.letter} tone={m.tone} photo={m.photo} size={48} />
+            <Avatar userId={m?.id} letter={m.letter} tone={m.tone} photo={m.photo} size={48} />
             <div className={styles.text}>
               <span className={styles.name}>{m.name}</span>
               <span className={styles.note}>{memberNote(m, currentUserId)}</span>

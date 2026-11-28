@@ -1,3 +1,6 @@
+import {withHiddenMedia} from "../utils/chatMessage";
+import { cached, cachePut, cacheEpoch, setCacheUser, clearChatCache, invalidateChatMedia } from "../utils/chatCache";
+import {identity as pushIdentity,clearLocalPush} from "../utils/webPush";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unitStep } from "../pages/Fridge/products";
 import { DataContext } from "./DataContext";
@@ -57,6 +60,25 @@ export default function DataProvider({ children }) {
   const [status, setStatus] = useState("loading");
   const [me, setMe] = useState(null);
   const [family, setFamily] = useState(null);
+  const [presence, setPresence] = useState({});
+  useEffect(() => {
+    if (status !== "ready" || !family?.id) return;
+    let alive=true, pending=false;
+    async function refresh() {
+      if(document.visibilityState!=="visible" || pending)return;
+      pending=true;
+      try {
+        await api("/me/presence",{method:"POST"});
+        const result=await api(`/families/${family.id}/presence`);
+        if(alive)setPresence(Object.fromEntries(result.items.map(p=>[p.userId,p])));
+      } catch {if(alive)setPresence({});} finally {pending=false;}
+    }
+    void refresh();
+    const timer=setInterval(refresh,20000);
+    document.addEventListener("visibilitychange",refresh);
+    window.addEventListener("online",refresh);
+    return()=>{alive=false;clearInterval(timer);document.removeEventListener("visibilitychange",refresh);window.removeEventListener("online",refresh);};
+  },[status,family?.id]);
   const [apiMembers, setApiMembers] = useState([]);
   const [storedHomes, setHomes] = useState([]);
   const [products, setProducts] = useState([]);
@@ -66,6 +88,22 @@ export default function DataProvider({ children }) {
   const [typingByChat, setTypingByChat] = useState({});
   const [chatIds, setChatIds] = useState({});
   const [messages, setMessages] = useState({});
+  useEffect(() => {
+    if(status!=="ready" || !me?.id || !family?.id)return;
+    const version=cacheEpoch(), fid=family.id;
+    const timer=setTimeout(()=>{
+      for(const [key,list] of Object.entries(messages)) {
+        const chatId=chatIdsRef.current[key];
+        if(chatId)void cachePut("messages",`${fid}/${chatId}`,list.filter(m=>!m.pending&&!m.failed).slice(-100),version);
+      }
+    },250);
+    return()=>clearTimeout(timer);
+  },[messages,status,me?.id,family?.id]);
+  useEffect(()=>{
+    const clear=()=>{loadedChatsRef.current=new Set();setMessages({});};
+    window.addEventListener("famigo-chat-cache-cleared",clear);
+    return()=>window.removeEventListener("famigo-chat-cache-cleared",clear);
+  },[]);
   const [unread, setUnread] = useState({});
   const [chatSettings, setChatSettings] = useState({});
   const [subscription, setSubscription] = useState(FREE_SUBSCRIPTION);
@@ -150,7 +188,7 @@ export default function DataProvider({ children }) {
 
   async function loadDetails(fid) {
     const details = await api(`/families/${fid}`);
-    setFamily({ id: details.id, name: details.name, role: details.role });
+    setFamily({ id: details.id, name: details.name, role: details.role, avatarUrl: details.avatarUrl });
     setApiMembers(details.members.map(mapMember));
     return details;
   }
@@ -184,6 +222,20 @@ export default function DataProvider({ children }) {
     setOpeningBalance(kopecksToRubles(summary.balance));
   }
 
+  useEffect(()=>{
+    if(status!=='ready')return;
+    let active=true;
+    const refresh=()=>api('/notifications/unread-count').then(data=>{if(active)setUnreadNotifications(data.count);}).catch(()=>{});
+    const timer=setInterval(refresh,30000);window.addEventListener('focus',refresh);
+    return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh);};
+  },[status]);
+
+  const loadCalendarRange=useCallback(async(from,to)=>{
+    const fid=familyRef.current;if(!fid)return;
+    const response=await api(`/families/${fid}/events?from=${from}&to=${to}`);
+    if(familyRef.current!==fid)return;
+    setEvents(previous=>[...previous.filter(e=>e.date<from||e.date>=to),...response.items.map(mapEvent)]);
+  },[]);
   async function loadEvents(fid) {
     const today = new Date();
     const past = localDateKey(new Date(today.getTime() - 365 * DAY));
@@ -220,14 +272,22 @@ export default function DataProvider({ children }) {
     setMessages((current) => {
       const next = { ...current };
       for (const [key, list] of Object.entries(seed)) {
-        if (!loadedChatsRef.current.has(key)) next[key] = list;
+        if (!loadedChatsRef.current.has(key) && !next[key]?.length) next[key] = list;
       }
       return next;
     });
   }
 
   async function loadChats(fid) {
+    const owner=meRef.current, version=cacheEpoch();
     const { items } = await api(`/families/${fid}/chats`);
+    const histories=await Promise.all(items.map(async chat=>[chat.kind==="family"?"family":chat.peerId,await cached("messages",`${fid}/${chat.id}`)]));
+    if(fid!==familyRef.current || owner!==meRef.current || version!==cacheEpoch())return;
+    setMessages(current=>{
+      const next={...current};
+      for(const [key,list] of histories)if(key && list?.length && !next[key]?.length)next[key]=list;
+      return next;
+    });
     applyChats(items);
   }
 
@@ -250,8 +310,10 @@ export default function DataProvider({ children }) {
 
   async function loadAll() {
     const profile = await api("/me");
+    void pushIdentity(profile.id).catch(()=>{});
     setMe(profile);
     meRef.current = profile.id;
+    setCacheUser(profile.id);
     setNotificationSettings(mapSettings(profile.settings));
     const { items } = await api("/families");
     if (items.length === 0) {
@@ -263,6 +325,9 @@ export default function DataProvider({ children }) {
   }
 
   function resetSession() {
+    setCacheUser(null);
+    void clearChatCache(false);
+    void clearLocalPush().catch(()=>{});
     setAccessToken(null);
     socketRef.current?.close();
     socketRef.current = null;
@@ -400,6 +465,12 @@ export default function DataProvider({ children }) {
     form.append("avatar", file);
     setMe(await api("/me/avatar", { method: "PUT", form }));
     await loadDetails(familyRef.current);
+  }
+
+  async function uploadFamilyAvatar(file) {
+    const form = new FormData(); form.append("avatar",file);
+    const result = await api(base("/avatar"),{method:"PUT",form});
+    setFamily(current=>({...current,avatarUrl:result.avatarUrl}));
   }
 
   async function removeAvatar() {
@@ -546,15 +617,18 @@ export default function DataProvider({ children }) {
     setOperations((current) => [...current, mapOperation(created)]);
   }
 
-  async function addEvent({ title, date, time, description, place, memberIds }) {
+  async function addEvent({ title, date, time, description, place, memberIds, reminderMinutes, recurrence, duration }, eventId) {
     const startsAt = new Date(`${ruDateToIso(date)}T${time}:00`).toISOString();
-    const created = await api(base("/events"), {
-      method: "POST",
-      body: { title, description: description || null, startsAt, place, memberIds },
+    const created = await api(base(eventId?`/events/${eventId}`:"/events"), {
+      method: eventId?"PUT":"POST",
+      body: { title, description: description || null, startsAt, place, memberIds, reminderMinutes, recurrence, endsAt:duration?new Date(Date.parse(startsAt)+duration).toISOString():null },
     });
-    setEvents((current) => [...current, mapEvent(created)]);
+    await loadEvents(familyRef.current);
+    return mapEvent(created);
   }
 
+  async function getEvent(id){return mapEvent(await api(base(`/events/${id}`)));}
+  async function removeEvent(id){await api(base(`/events/${id}`),{method:'DELETE'});setEvents(current=>current.filter(e=>e.seriesId!==id));}
   // ---------- Подписка и уведомления ----------
 
   async function subscribe(planId, period) {
@@ -575,6 +649,15 @@ export default function DataProvider({ children }) {
     const { items } = await api("/notifications?limit=50");
     return items;
   }, []);
+  async function deleteNotification(id) {
+    try{await api(`/notifications/${id}`,{method:"DELETE"});}catch(error){if(error.status!==404)throw error;}
+    quietly(api("/notifications/unread-count").then(result=>setUnreadNotifications(result.count)));
+  }
+  async function deleteAllNotifications() {
+    await api("/notifications",{method:"DELETE"});
+    setUnreadNotifications(0);
+    quietly(api("/notifications/unread-count").then(result=>setUnreadNotifications(result.count)));
+  }
 
   function markNotificationRead(id) {
     setUnreadNotifications((n) => Math.max(0, n - 1));
@@ -600,6 +683,14 @@ export default function DataProvider({ children }) {
       const next = pending >= 0 ? list.map((m, i) => (i === pending ? message : m)) : [...list, message];
       return { ...current, [key]: next };
     });
+  }
+
+  function updateChatMessage(key,message) {
+    setMessages(current=>({...current,[key]:(current[key]??[]).map(old=>{
+      if(old.id!==message.id)return old;
+      const hiddenMediaIds=message.hiddenMediaIds??old.hiddenMediaIds??[];
+      return withHiddenMedia({...old,...message,reactions:old.reactions,reactionVersion:old.reactionVersion,hiddenMediaIds,readByAll:old.readByAll||message.readByAll},hiddenMediaIds);
+    })}));
   }
 
   function markPendingFailed(clientId) {
@@ -635,8 +726,12 @@ export default function DataProvider({ children }) {
       key = keyOfChat(event.chatId);
     }
     if (!key && event.type !== "error") return;
+    if(["updated","deleted","hidden"].includes(event.type))void invalidateChatMedia(event.chatId);
 
     switch (event.type) {
+      case "reactions":
+        setMessages(current=>({...current,[key]:(current[key]??[]).map(m=>m.id===event.messageId&&(event.reactionVersion??0)>=(m.reactionVersion??0)?{...m,reactions:event.reactions??[],reactionVersion:event.reactionVersion}:m)}));
+        break;
       case "typing":
         setTypingByChat(current=>({...current,[key]:{userIds:event.userIds??[],expiresAt:Date.now()+7000}}));
         break;
@@ -648,6 +743,9 @@ export default function DataProvider({ children }) {
         }
         break;
       }
+      case "updated":
+        updateChatMessage(key,mapMessage(event.message));
+        break;
       case "read":
         applyReadEvent(event,key);
         break;
@@ -655,7 +753,7 @@ export default function DataProvider({ children }) {
       case "deleted":
         setMessages((current) => ({
           ...current,
-          [key]: (current[key] ?? []).map((m) => (m.id === event.messageId ? { ...m, text: "", deleted: true } : m)),
+          [key]: (current[key] ?? []).map((m) => (m.id === event.messageId ? { ...m, text: "", details: {}, deleted: true } : m)),
         }));
         if(event.type === 'hidden')quietly(loadChats(familyRef.current));
         break;
@@ -695,12 +793,18 @@ export default function DataProvider({ children }) {
   async function loadHistory(key, force = false) {
     const chatId = chatIdsRef.current[key];
     if (!chatId || (loadedChatsRef.current.has(key) && !force)) return;
+    const fid=familyRef.current, owner=meRef.current, version=cacheEpoch();
     const { items } = await api(base(`/chats/${chatId}/messages?limit=100`));
+    if(fid!==familyRef.current || owner!==meRef.current || version!==cacheEpoch())return;
+    const mediaIds=new Set(items.flatMap(m=>m.details?.mediaItems?.map(x=>x.id)??(m.details?.media?[m.details.media.id]:[])));
+    void invalidateChatMedia(chatId,mediaIds);
     loadedChatsRef.current.add(key);
     const history = items.map(mapMessage).reverse();
     setMessages((current) => {
       const pending = (current[key] ?? []).filter((m) => m.pending || m.failed);
-      return { ...current, [key]: [...history, ...pending] };
+      const previous=new Map((current[key]??[]).map(m=>[m.id,m]));
+      const reconciled=history.map(m=>{const old=previous.get(m.id);return (old?.reactionVersion??0)>(m.reactionVersion??0)?{...m,reactions:old.reactions,reactionVersion:old.reactionVersion}:m;});
+      return { ...current, [key]: [...reconciled, ...pending] };
     });
   }
 
@@ -802,11 +906,19 @@ export default function DataProvider({ children }) {
     }),1000);
     return()=>clearInterval(timer);
   },[]);
-  async function deleteChatMessage(key, messageId, scope = 'all') {
+  async function deleteChatMessage(key, messageId, scope = 'all', mediaIds) {
     const chatId = await ensureChat(key);
-    await api(base(`/chats/${chatId}/messages/${messageId}?scope=${scope}`), {method: 'DELETE'});
+    const subset=mediaIds?.length?`&mediaIds=${mediaIds.map(encodeURIComponent).join(',')}`:'';
+    const updated=await api(base(`/chats/${chatId}/messages/${messageId}?scope=${scope}${subset}`), {method: 'DELETE'});
+    void invalidateChatMedia(chatId);
+    if(updated){updateChatMessage(key,mapMessage(updated));if(scope==='me')quietly(loadChats(familyRef.current));return;}
     setMessages(current => ({...current, [key]: (current[key] ?? []).map(m => m.id === messageId ? {...m, text: '', details: {}, deleted: true} : m)}));
     if(scope === 'me')quietly(loadChats(familyRef.current));
+  }
+  async function reactToMessage(key,messageId,emoji) {
+    const chatId=await ensureChat(key);
+    const result=await api(base(`/chats/${chatId}/messages/${messageId}/reaction`),{method:"PUT",body:{emoji}});
+    setMessages(current=>({...current,[key]:(current[key]??[]).map(m=>m.id===messageId&&(result.reactionVersion??0)>=(m.reactionVersion??0)?{...m,reactions:result.reactions??[],reactionVersion:result.reactionVersion}:m)}));
   }
   function chatServerId(key) { return chatIdsRef.current[key]; }
   function setChatSetting(key, field, value) {
@@ -893,6 +1005,9 @@ export default function DataProvider({ children }) {
         saveFood,
         familyId,
         familyName: family?.name ?? "",
+        familyPhoto: family?.avatarUrl ?? null,
+        presence: status === "ready" ? presence : {},
+        uploadFamilyAvatar,
         renameFamily,
         getInvite,
         homes,
@@ -901,6 +1016,8 @@ export default function DataProvider({ children }) {
         setNotificationSetting,
         unreadNotifications,
         loadNotifications,
+        deleteNotification,
+        deleteAllNotifications,
         markNotificationRead,
         markAllNotificationsRead,
         toast,
@@ -931,13 +1048,14 @@ export default function DataProvider({ children }) {
         operations,
         openingBalance,
         events,
-        addEvent,
+        addEvent, getEvent, removeEvent, loadCalendarRange,
         messages: messagesView,
         unread,
         chatSettings,
         sendMessage,
         sendRichMessage,
         deleteChatMessage,
+        reactToMessage,
         sendTyping,
         typingByChat,
         chatServerId,

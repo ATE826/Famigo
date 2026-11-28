@@ -7,3 +7,4 @@
 .track:focus-within {outline:2px solid var(--primary);outline-offset:3px;border-radius:4px;}
 .time {font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
 .play:focus-visible {outline:2px solid var(--primary);outline-offset:3px;}
+.track input {touch-action:none;}

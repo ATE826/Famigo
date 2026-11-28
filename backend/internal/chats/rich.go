@@ -48,6 +48,7 @@ type richDetails struct {
 	Recipe     *recipes.Dish `json:"recipe,omitempty"`
 }
 type richRequest struct {
+	MediaIDs     []uuid.UUID   `json:"mediaIds"`
 	Text         string        `json:"text"`
 	ReplyID      *uuid.UUID    `json:"replyId"`
 	SourceChatID *uuid.UUID    `json:"sourceChatId"`
@@ -65,10 +66,17 @@ func (h *Handler) source(c *gin.Context, chatID, id uuid.UUID) (Message, error) 
 		return Message{}, err
 	}
 	var row models.Message
-	if err := h.service.db.WithContext(c.Request.Context()).Where("id = ? AND chat_id = ? AND deleted_at IS NULL", id, chatID).Take(&row).Error; err != nil {
+	if err := h.service.db.WithContext(c.Request.Context()).Where("id = ? AND chat_id = ? AND deleted_at IS NULL", id, chatID).Where("NOT EXISTS (SELECT 1 FROM hidden_chat_messages h WHERE h.message_id=messages.id AND h.user_id=?)", auth.UserID(c)).Take(&row).Error; err != nil {
 		return Message{}, errChatNotFound
 	}
-	return toMessage(h.service.cipher, row), nil
+	messages := []Message{toMessage(h.service.cipher, row)}
+	if err := filterHiddenMedia(h.service.db.WithContext(c.Request.Context()), auth.UserID(c), messages); err != nil {
+		return Message{}, err
+	}
+	if messages[0].Deleted {
+		return Message{}, errChatNotFound
+	}
+	return messages[0], nil
 }
 func (h *Handler) richSend(c *gin.Context) {
 	chatID, err := httpx.ParamUUID(c, "chatID")
@@ -83,6 +91,10 @@ func (h *Handler) richSend(c *gin.Context) {
 	var req richRequest
 	if err = httpx.DecodeJSON(c, &req); err != nil {
 		httpx.Respond(c, err)
+		return
+	}
+	if len(req.MediaIDs) > 0 && req.ForwardID == nil {
+		httpx.Respond(c, httpx.BadRequest("invalid_media_selection", "Не указано сообщение"))
 		return
 	}
 	req.Text = strings.TrimSpace(req.Text)
@@ -132,6 +144,18 @@ func (h *Handler) richSend(c *gin.Context) {
 		if details.Media != nil {
 			infos = []mediaInfo{*details.Media}
 		}
+
+		if len(req.MediaIDs) > 0 {
+			infos, err = selectedMedia(infos, req.MediaIDs)
+			if err != nil {
+				httpx.Respond(c, err)
+				return
+			}
+		}
+		setAlbum(&details, infos)
+		if len(infos) > 0 {
+			req.Text = albumText(details)
+		}
 		for i := range infos {
 			var row mediaRow
 			if h.service.db.WithContext(c.Request.Context()).Where("id = ? AND chat_id = ? AND message_id = ?", infos[i].ID, *req.SourceChatID, m.ID).Take(&row).Error != nil {
@@ -148,11 +172,7 @@ func (h *Handler) richSend(c *gin.Context) {
 			media = append(media, row)
 			infos[i].ID = row.ID
 		}
-		if details.Media != nil {
-			details.Media = &infos[0]
-		} else {
-			details.MediaItems = infos
-		}
+		setAlbum(&details, infos)
 	}
 	if req.Text == "" {
 		httpx.Respond(c, httpx.BadRequest("empty_message", "Введите сообщение"))
@@ -183,7 +203,7 @@ func (h *Handler) saveRich(c *gin.Context, chatID uuid.UUID, text string, detail
 				return err
 			}
 		}
-		return err
+		return h.service.notifyMessage(tx, families.FamilyID(c), chatID, auth.UserID(c))
 	})
 	if err != nil {
 		httpx.Respond(c, err)
@@ -335,7 +355,7 @@ func (h *Handler) getMedia(c *gin.Context) {
 		return
 	}
 	var row mediaRow
-	if h.service.db.WithContext(c.Request.Context()).Table("chat_media AS a").Select("a.*").Joins("JOIN messages m ON m.id = a.message_id AND m.deleted_at IS NULL").Where("a.id = ? AND a.chat_id = ?", id, chatID).Take(&row).Error != nil {
+	if h.service.db.WithContext(c.Request.Context()).Table("chat_media AS a").Select("a.*").Joins("JOIN messages m ON m.id = a.message_id AND m.deleted_at IS NULL").Where("a.id = ? AND a.chat_id = ?", id, chatID).Where("NOT EXISTS (SELECT 1 FROM hidden_chat_media h WHERE h.media_id=a.id AND h.user_id=?)", auth.UserID(c)).Take(&row).Error != nil {
 		httpx.Respond(c, errChatNotFound)
 		return
 	}

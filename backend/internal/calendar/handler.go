@@ -24,6 +24,8 @@ func NewHandler(service *Service) *Handler { return &Handler{service: service} }
 func (h *Handler) RegisterRoutes(family *gin.RouterGroup) {
 	family.GET("/events", h.list)
 	family.POST("/events", h.create)
+	family.GET("/events/:eventID", h.get)
+	family.PUT("/events/:eventID", h.update)
 	family.DELETE("/events/:eventID", h.delete)
 }
 
@@ -52,17 +54,20 @@ func (h *Handler) list(c *gin.Context) {
 }
 
 type eventRequest struct {
-	Title       string      `json:"title"`
-	Description *string     `json:"description"`
-	StartsAt    time.Time   `json:"startsAt"`
-	EndsAt      *time.Time  `json:"endsAt"`
-	Place       *string     `json:"place"`
-	MemberIDs   []uuid.UUID `json:"memberIds"`
+	ReminderMinutes *int        `json:"reminderMinutes"`
+	Recurrence      Rule        `json:"recurrence"`
+	Title           string      `json:"title"`
+	Description     *string     `json:"description"`
+	StartsAt        time.Time   `json:"startsAt"`
+	EndsAt          *time.Time  `json:"endsAt"`
+	Place           *string     `json:"place"`
+	MemberIDs       []uuid.UUID `json:"memberIds"`
 }
 
 func (r eventRequest) validate() (eventInput, error) {
 	v := httpx.NewValidator()
 	in := eventInput{
+		ReminderMinutes: r.ReminderMinutes, Recurrence: r.Recurrence,
 		Title:       v.Text("title", r.Title, 1, 60),
 		Description: v.OptionalText("description", r.Description, 200, true),
 		StartsAt:    r.StartsAt,
@@ -77,6 +82,9 @@ func (r eventRequest) validate() (eventInput, error) {
 		v.OneOf("place", *r.Place, places...)
 	}
 	v.Check(len(in.MemberIDs) >= 1 && len(in.MemberIDs) <= 100, "memberIds", "Выберите участников")
+	if err := validateSchedule(r.Recurrence, r.ReminderMinutes, r.StartsAt); err != nil {
+		return in, err
+	}
 	return in, v.Err()
 }
 
@@ -121,4 +129,41 @@ func (h *Handler) delete(c *gin.Context) {
 		return
 	}
 	httpx.NoContent(c)
+}
+
+func (h *Handler) get(c *gin.Context) {
+	id, err := httpx.ParamUUID(c, "eventID")
+	if err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	event, err := get(h.service.db.WithContext(c.Request.Context()), families.FamilyID(c), id)
+	if err != nil {
+		httpx.Respond(c, errNotFound)
+		return
+	}
+	httpx.OK(c, event)
+}
+func (h *Handler) update(c *gin.Context) {
+	id, err := httpx.ParamUUID(c, "eventID")
+	if err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	var req eventRequest
+	if err = httpx.DecodeJSON(c, &req); err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	in, err := req.validate()
+	if err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	event, err := h.service.Update(c.Request.Context(), families.FamilyID(c), auth.UserID(c), families.Role(c), id, in)
+	if err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	httpx.OK(c, event)
 }

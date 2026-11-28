@@ -11,6 +11,8 @@ import (
 	"github.com/ATE826/Famigo/backend/internal/auth"
 	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/ATE826/Famigo/backend/internal/httpx"
+	"github.com/ATE826/Famigo/backend/internal/models"
+	"github.com/ATE826/Famigo/backend/internal/notifications"
 )
 
 type Service struct {
@@ -81,6 +83,24 @@ func (s *Service) OpenDirect(ctx context.Context, familyID, userID, peerID uuid.
 	return chatID, err
 }
 
+// Keep notification creation in the message transaction, including rich uploads.
+// Only chat members other than the sender, with this chat unmuted, are eligible.
+func (s *Service) notifyMessage(tx *gorm.DB, familyID, chatID, senderID uuid.UUID) error {
+	var ids []uuid.UUID
+	if err := tx.Model(&models.ChatMember{}).Where("chat_id=? AND user_id<>? AND muted=false", chatID, senderID).Pluck("user_id", &ids).Error; err != nil {
+		return err
+	}
+	var chat models.Chat
+	if err := tx.Take(&chat, "id=?", chatID).Error; err != nil {
+		return err
+	}
+	link := "/chats/" + senderID.String()
+	if chat.Kind == "family" {
+		link = "/chats/family"
+	}
+	return notifications.NewService(tx).NotifyUsers(tx, familyID, ids, notifications.Notification{Type: notifications.TypeChat, Title: "Новое сообщение", Link: link})
+}
+
 func (s *Service) Messages(ctx context.Context, familyID, chatID, userID uuid.UUID, before *time.Time, limit int) ([]Message, error) {
 	if err := s.access(ctx, familyID, chatID, userID); err != nil {
 		return nil, err
@@ -103,7 +123,7 @@ func (s *Service) Send(ctx context.Context, familyID, chatID, userID uuid.UUID, 
 		if msg, err = insertMessage(tx, s.cipher, chatID, userID, text, details...); err != nil {
 			return err
 		}
-		return err
+		return s.notifyMessage(tx, familyID, chatID, userID)
 	})
 	if err != nil {
 		return Message{}, err

@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import Chip, { ChipRow } from "../../components/Chip/Chip";
-import Icon from "../../components/Icon/Icon";
 import Page from "../../components/Page/Page";
 import PageHeader from "../../components/PageHeader/PageHeader";
 import { useData } from "../../store/DataContext";
@@ -10,16 +8,12 @@ import { overdueMembers } from "../../utils/checkin";
 import { getLocale, t } from "../../i18n";
 import { TODAY, addDays, dateKey } from "../Calendar/data";
 import styles from "./Notifications.module.css";
+import NotificationRow from "./NotificationRow";
+import NotificationDialog from "./NotificationDialog";
 
 const filters = ["all", "budget", "calendar", "fridge", "chat"];
 
-const icons = {
-  fridge: "fridge",
-  calendar: "calendar",
-  chat: "chat",
-  budget: "wallet",
-  family: "users",
-};
+
 
 function birthdayText(days) {
   if (days === 0) return t("notifications.congratulate");
@@ -93,11 +87,12 @@ function fromApi(item) {
   return {
     id: item.id,
     fromServer: true,
+    isRelease:item.title==="Famigo"&&item.type==="family"&&!item.familyId,
     day,
     type: item.type,
     tone: tones[item.type] ?? "gray",
-    title: item.title,
-    text: item.body ?? "",
+    title: item.title.startsWith("Напоминание: ")?t("calendarExtra.reminderTitle",{title:item.title.slice(13)}):item.title,
+    text: item.title.startsWith("Напоминание: ")&&!Number.isNaN(Date.parse(item.body))?new Date(item.body).toLocaleString(getLocale()):item.body??"",
     time,
     to: item.link?.startsWith("/") ? item.link : "/notifications",
     read: Boolean(item.readAt),
@@ -116,22 +111,26 @@ function Notifications() {
     loadNotifications,
     markNotificationRead,
     markAllNotificationsRead,
+    deleteNotification,
+    deleteAllNotifications,
     showError,
   } = useData();
+  const hiddenKey=`famigo-dismissed-notifications:${currentUserId}:${dateKey(TODAY)}`;
+  const [initialHidden]=useState(()=>{try{return new Set(JSON.parse(localStorage.getItem(hiddenKey))??[]);}catch{return new Set();}});
+  const hidden=useRef(initialHidden);
+  const version=useRef(0),mutations=useRef(0);
+  const [details,setDetails]=useState(null),[confirmAll,setConfirmAll]=useState(false),[deletingAll,setDeletingAll]=useState(false);
   const [items, setItems] = useState(() => [
     ...safetyItems(alerts, members, checkIns, currentUserId),
     ...birthdayItems(members, currentUserId),
-  ]);
+  ].filter(item=>!initialHidden.has(item.id)));
 
   useEffect(() => {
     let cancelled = false;
-    loadNotifications()
-      .then((list) => {
-        if (!cancelled) setItems((current) => [...current.filter((item) => !item.fromServer), ...list.map(fromApi)]);
-      })
-      .catch(showError);
+    const refresh=()=>{if(mutations.current)return;const stamp=version.current;loadNotifications().then(list=>{if(!cancelled&&stamp===version.current)setItems(current=>[...current.filter(item=>!item.fromServer),...list.map(fromApi)]);}).catch(showError);};
+    refresh();const timer=setInterval(refresh,30000);window.addEventListener('focus',refresh);
     return () => {
-      cancelled = true;
+      cancelled = true;clearInterval(timer);window.removeEventListener('focus',refresh);
     };
   }, [loadNotifications, showError]);
   const [filter, setFilter] = useState("all");
@@ -140,15 +139,19 @@ function Notifications() {
   const unreadCount = enabled.filter((item) => !item.read).length;
   const visible = enabled.filter((item) => filter === "all" || item.type === filter);
 
+  function dismissLocal(list){for(const item of list)if(!item.fromServer)hidden.current.add(item.id);try{localStorage.setItem(hiddenKey,JSON.stringify([...hidden.current]));}catch{/* Still dismissed for this visit. */}}
+  async function remove(item){version.current++;mutations.current++;try{if(item.fromServer)await deleteNotification(item.id);else dismissLocal([item]);setItems(current=>current.filter(x=>x.id!==item.id));}catch(error){showError(error);}finally{mutations.current--;}}
+  async function removeAll(){if(deletingAll)return;setDeletingAll(true);version.current++;mutations.current++;try{await deleteAllNotifications();dismissLocal(items);setItems([]);setConfirmAll(false);}catch(error){showError(error);}finally{mutations.current--;setDeletingAll(false);}}
+  function open(item){markRead(item.id);if(item.isRelease)setDetails(item);}
   function markRead(id) {
     const item = items.find((x) => x.id === id);
     if (item?.fromServer && !item.read) markNotificationRead(id);
-    setItems(items.map((x) => (x.id === id ? { ...x, read: true } : x)));
+    setItems(current=>current.map((x) => (x.id === id ? { ...x, read: true } : x)));
   }
 
   function markAllRead() {
     markAllNotificationsRead();
-    setItems(items.map((item) => ({ ...item, read: true })));
+    setItems(current=>current.map((item) => ({ ...item, read: true })));
   }
 
   return (
@@ -157,17 +160,15 @@ function Notifications() {
         title={t("nav.notifications")}
         subtitle={unreadCount ? t("notifications.newCount", { count: unreadCount }) : t("notifications.noNew")}
         to="/main"
-        right={
-          <button
+      />
+      <div className={styles.headerActions}><button
             type="button"
             className={styles.readAll}
             disabled={unreadCount === 0}
             onClick={markAllRead}
           >
             {t("notifications.readAll")}
-          </button>
-        }
-      />
+          </button><button type="button" className={styles.readAll} disabled={!items.length||deletingAll} onClick={()=>setConfirmAll(true)}>{t("notifications.deleteAll")}</button></div>
 
       <ChipRow>
         {filters.map((f) => (
@@ -184,31 +185,14 @@ function Notifications() {
           return (
             <section key={day}>
               <h2 className={styles.day}>{t(`notifications.${day}`)}</h2>
-              {dayItems.map((item) => (
-                <Link
-                  key={item.id}
-                  to={item.to}
-                  className={`${styles.item} ${item.read ? "" : styles.unread}`}
-                  onClick={() => markRead(item.id)}
-                >
-                  <span className={`${styles.icon} ${styles[item.tone]}`}>
-                    <Icon name={icons[item.type]} size={20} strokeWidth={1.8} />
-                  </span>
-                  <div className={styles.text}>
-                    <span className={styles.title}>{item.title}</span>
-                    <span className={styles.body}>{item.text}</span>
-                  </div>
-                  <div className={styles.meta}>
-                    <span className={styles.time}>{item.time}</span>
-                    {!item.read && <span className={styles.dot} aria-label={t("notifications.unread")} />}
-                  </div>
-                </Link>
-              ))}
+              {dayItems.map(item=><NotificationRow key={item.id} item={item} onOpen={open} onDelete={remove}/>)}
             </section>
           );
         })}
         {visible.length === 0 && <p className={styles.empty}>{t("notifications.empty")}</p>}
       </div>
+      {details&&<NotificationDialog item={details} onClose={()=>setDetails(null)}/>}
+      {confirmAll&&<NotificationDialog confirm busy={deletingAll} onClose={()=>setConfirmAll(false)} onConfirm={removeAll}/>}
     </Page>
   );
 }

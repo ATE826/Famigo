@@ -167,7 +167,8 @@ export function operationToApi(op) {
 export function mapEvent(e) {
   const start = new Date(e.startsAt);
   return {
-    id: e.id,
+    id: `${e.id}:${e.startsAt}`,
+    seriesId:e.seriesId??e.id, startsAt:e.startsAt, endsAt:e.endsAt, recurrence:e.recurrence??{}, reminderMinutes:e.reminderMinutes,
     date: localDateKey(start),
     time: localTime(start),
     title: e.title,
@@ -182,6 +183,9 @@ export function mapMessage(m) {
   const created = new Date(m.createdAt);
   return {
     id: m.id,
+      reactions: m.reactions ?? [],
+      reactionVersion: m.reactionVersion ?? 0,
+      hiddenMediaIds: m.hiddenMediaIds,
       readByAll: m.readByAll === true,
     from: m.userId,
     text: m.text,

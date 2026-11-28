@@ -7,7 +7,7 @@ import { t } from "../../i18n";
 import styles from "./Chats.module.css";
 
 function Chats() {
-  const { members, currentUserId, messages, unread, chatSettings } = useData();
+  const { members, currentUserId, messages, unread, chatSettings, familyPhoto } = useData();
 
   const chats = chatList(members, currentUserId, chatSettings);
 
@@ -24,7 +24,7 @@ function Chats() {
               to={`/chats/${c.id}`}
               className={`${styles.item} ${count ? styles.unread : ""}`}
             >
-              <Avatar letter={c.letter} tone={c.tone} photo={c.photo} size={48} />
+              <Avatar userId={c.personal ? c.id : undefined} letter={c.letter} tone={c.tone} photo={c.personal ? c.photo : familyPhoto} size={48} />
               <div className={styles.text}>
                 <span className={styles.name}>{c.name}</span>
                 <span className={styles.last}>{lastMessageText(c, messages, members, currentUserId)}</span>

@@ -20,7 +20,9 @@ export function lastMessageText(chat, messages, members, currentUserId) {
   const last = lastMessageOf(chat, messages);
   if (!last) return t("chats.noMessages");
   const mine = last.from === currentUserId;
-  if (chat.personal) return mine ? `${t("chats.you")}: ${last.text}` : last.text;
+  const media = last.details?.media;
+  const text = media?.kind === "round" ? t("chatRich.round") : media?.kind === "voice" ? t("chatRich.voice") : last.text;
+  if (chat.personal) return mine ? `${t("chats.you")}: ${text}` : text;
   const author = mine ? t("chats.you") : (members.find((m) => m.id === last.from)?.name ?? t("common.formerMember"));
-  return `${author}: ${last.text}`;
+  return `${author}: ${text}`;
 }

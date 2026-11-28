@@ -109,7 +109,7 @@ function House() {
         </div>
         {residents.map((m) => (
           <div key={m.id} className={styles.resident}>
-            <Avatar letter={m.letter} tone={m.tone} photo={m.photo} size={40} />
+            <Avatar userId={m?.id} letter={m.letter} tone={m.tone} photo={m.photo} size={40} />
             <div className={styles.residentText}>
               <span className={styles.residentName}>{m.name}</span>
               <span className={styles.residentNote}>{memberNote(m, currentUserId)}</span>

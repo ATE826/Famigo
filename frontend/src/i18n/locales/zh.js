@@ -1,4 +1,8 @@
 const zh = {
+  cache: {"confirmTitle":"清除缓存？","confirmText":"仅删除此设备上的消息和媒体。服务器数据保留，打开聊天时将重新下载。","used":"已用：{size}","sizeUnknown":"无法获取缓存大小","title": "聊天缓存", "clear": "清除缓存", "description": "在此设备保存最多100 MB、7天。清除不会删除服务器数据。", "cleared": "缓存已清除，打开聊天时将重新下载。"},
+  presence: {"yesterday":"昨天","daysAgo":{"other": "{count}天前"},"online": "在线", "offline": "离线", "lastSeen": "上次在线：{time}"},
+  push: {"test":"测试推送","testPending":"测试已排队，请稍等几秒。","testAccepted":"推送服务已接受，请检查设备通知。","testFailed":"推送被拒绝或服务不可用，请稍后重试。","title": "推送通知", "description": "即使关闭标签页，也能在此设备接收服务通知。消息正文和日程名称不会发送到锁屏。", "unsupported": "此浏览器不支持推送，需要 HTTPS 和 Web Push。", "unavailable": "服务器尚未配置推送服务。", "consent": "我同意为服务通知处理我的推送订阅数据。", "terms": "单独同意条款", "device": "在此设备启用", "browserHint": "下方类别设置同样适用于推送。订阅最长90天，退出登录后需重新设置。", "allOff": "关闭所有设备的推送", "ios": "iPhone/iPad 请从主屏幕打开网站（iOS/iPadOS 16.4及以上）。送达取决于浏览器、网络和系统设置。", "permission": "浏览器未允许通知，请检查网站权限。"},
+  calendarExtra: {"open": "打开日程：{title}", "none": "无", "repeat": "重复", "daily": "每天", "weekly": "每周", "monthly": "每月", "yearly": "每年", "biweekly": "每两周", "custom": "自定义计划", "unit": "周期单位", "interval": "每 N 个周期", "until": "截止日期（可选）", "edit": "编辑日程", "details": "日程详情", "series": "编辑和删除会应用于整个系列。", "author": "创建者", "ends": "结束", "confirmDelete": "删除日程及其所有重复项？", "reminder30": "提前30分钟", "reminder60": "提前1小时", "reminder120": "提前2小时", "reminder1440": "提前1天", "reminder2880": "提前2天", "reminder10080": "提前1周", "reminderTitle": "提醒：{title}"},
   homeAccess: {"title":"当前套餐无法访问此住宅","text":"住宅数据已保留。Free 可访问最先添加的 2 处住宅，Premium 可访问最先添加的 3 处。升级套餐即可恢复访问。"},
   reset: {
   accountMissing: "未找到使用此邮箱的账户",
@@ -260,6 +264,8 @@ const zh = {
     codeLength: { other: "邀请码为 {count} 个字符" },
   },
   main: {
+    noTasks: "暂无任务",
+    quickTaskNoHome: "请先创建住所，再添加任务。",
     yourFamily: { other: "你的家庭：{count} 人" },
     familyMembers: "家庭成员",
     availableIn: "{month}可用",
@@ -420,6 +426,10 @@ const zh = {
     copyCode: "复制代码",
   },
   homes: {
+    noHomesTitle: "还没有住所",
+    noHomesText: "创建第一个住所，将家人的居住成员、家务和食材集中管理。",
+    noHomesAction: "创建住所",
+    noHomesAsk: "请联系所有者或管理员，为家人创建第一个住所。",
     title: "住所",
     add: "添加住所",
     limit: "{plan} 套餐：住所 {used}/{limit}",
@@ -505,7 +515,7 @@ const zh = {
     unit: "单位",
     expires: "保质期至",
   },
-  notifications: {
+  notifications: {"deleteAll":"全部删除","deleteAllTitle":"删除所有通知？","deleteAllText":"将删除你的所有通知，此操作无法撤销。",
     newCount: { other: "{count} 条新通知" },
     noNew: "没有新通知",
     readAll: "全部已读",
@@ -893,7 +903,12 @@ const zh = {
     "digit": "数字",
     "sign": "特殊字符（例如 ! @ # $ % & *）"
 },
-  chatRich: {
+  chatRich: {"retry":"重新加载","reactions":"表情回应","react":"回应",
+    copy: "复制",
+    copied: "文字已复制",
+    copyFailed: "无法复制文字，请检查浏览器权限。",
+    download: "下载",
+    selectMedia: "选择附件：{name}",
     previousMedia: "上一个媒体文件",
     nextMedia: "下一个媒体文件",
     openVideo: "打开视频",

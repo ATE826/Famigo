@@ -1,4 +1,8 @@
 const ja = {
+  cache: {"confirmTitle":"キャッシュを消去しますか？","confirmText":"この端末のメッセージとメディアのみ消去します。サーバーに残り、チャットを開くと再取得します。","used":"使用容量: {size}","sizeUnknown":"容量を取得できません","title": "チャットキャッシュ", "clear": "キャッシュを消去", "description": "この端末に最大100 MB、7日間保存します。サーバーのデータは削除されません。", "cleared": "消去しました。チャットを開くと再取得します。"},
+  presence: {"yesterday":"昨日","daysAgo":{"other": "{count}日前"},"online": "オンライン", "offline": "オフライン", "lastSeen": "最終アクセス: {time}"},
+  push: {"test":"プッシュをテスト","testPending":"テストを予約しました。数秒お待ちください。","testAccepted":"配信サービスが受理しました。端末の通知を確認してください。","testFailed":"プッシュが拒否されたか、配信サービスに接続できません。後でもう一度お試しください。","title": "プッシュ通知", "description": "タブを閉じていても、この端末にサービス通知が届きます。メッセージ本文や予定名はロック画面に送信されません。", "unsupported": "このブラウザーでは利用できません。HTTPSとWeb Pushが必要です。", "unavailable": "サーバーでプッシュ通知がまだ設定されていません。", "consent": "サービス通知のためのプッシュ購読データの処理に同意します。", "terms": "個別の同意条件", "device": "この端末で有効にする", "browserHint": "下のカテゴリ設定も適用されます。購読は最長90日間で、ログアウト後は再設定が必要です。", "allOff": "すべての端末で無効にする", "ios": "iPhone/iPadではホーム画面から開いてください（iOS/iPadOS 16.4以降）。配信はブラウザー、通信環境、OS設定に依存します。", "permission": "通知が許可されませんでした。ブラウザーのサイト権限を確認してください。"},
+  calendarExtra: {"open": "予定を開く: {title}", "none": "なし", "repeat": "繰り返し", "daily": "毎日", "weekly": "毎週", "monthly": "毎月", "yearly": "毎年", "biweekly": "2週間ごと", "custom": "カスタム", "unit": "単位", "interval": "繰り返す間隔", "until": "終了日（任意）", "edit": "予定を編集", "details": "予定の詳細", "series": "編集と削除はすべての繰り返しに適用されます。", "author": "作成者", "ends": "終了", "confirmDelete": "予定とすべての繰り返しを削除しますか？", "reminder30": "30分前", "reminder60": "1時間前", "reminder120": "2時間前", "reminder1440": "1日前", "reminder2880": "2日前", "reminder10080": "1週間前", "reminderTitle": "リマインダー: {title}"},
   homeAccess: {"title":"現在のプランでは利用できない住居です","text":"データは保存されています。Free では最初に追加した2件、Premium では最初の3件が利用できます。アップグレードするとアクセスが復元されます。"},
   reset: {
   accountMissing: "このメールアドレスのアカウントが見つかりません",
@@ -260,6 +264,8 @@ const ja = {
     codeLength: { other: "コードは{count}文字です" },
   },
   main: {
+    noTasks: "タスクはありません",
+    quickTaskNoHome: "タスクを追加するには、先に住まいを作成してください。",
     yourFamily: { other: "あなたの家族：{count}人" },
     familyMembers: "家族のメンバー",
     availableIn: "{month}の残高",
@@ -420,6 +426,10 @@ const ja = {
     copyCode: "コードをコピー",
   },
   homes: {
+    noHomesTitle: "まだ住まいがありません",
+    noHomesText: "最初の住まいを作成して、家族の居住者、家事、食材をひとつにまとめましょう。",
+    noHomesAction: "住まいを作成",
+    noHomesAsk: "オーナーまたは管理者に、家族の最初の住まいの作成を依頼してください。",
     title: "住まい",
     add: "住まいを追加",
     limit: "{plan}プラン：住まい {used}/{limit}",
@@ -505,7 +515,7 @@ const ja = {
     unit: "単位",
     expires: "賞味期限",
   },
-  notifications: {
+  notifications: {"deleteAll":"すべて削除","deleteAllTitle":"すべての通知を削除しますか？","deleteAllText":"あなたのすべての通知を削除します。取り消せません。",
     newCount: { other: "新着{count}件" },
     noNew: "新着はありません",
     readAll: "すべて既読にする",
@@ -893,7 +903,12 @@ const ja = {
     "digit": "数字",
     "sign": "特殊記号（例：! @ # $ % & *）"
 },
-  chatRich: {
+  chatRich: {"retry":"再読み込み","reactions":"リアクション","react":"リアクションする",
+    copy: "コピー",
+    copied: "テキストをコピーしました",
+    copyFailed: "コピーできませんでした。ブラウザーの権限を確認してください。",
+    download: "ダウンロード",
+    selectMedia: "添付ファイルを選択: {name}",
     previousMedia: "前のメディア",
     nextMedia: "次のメディア",
     openVideo: "動画を開く",

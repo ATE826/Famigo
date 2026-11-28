@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Icon from "../../components/Icon/Icon";
 import Page from "../../components/Page/Page";
 import PageHeader from "../../components/PageHeader/PageHeader";
+import NoHomes from "../../components/NoHomes/NoHomes";
 import { useData } from "../../store/DataContext";
 import { homeIcon, homeStyle } from "../../utils/homes";
 import { canManageHomes } from "../../utils/permissions";
@@ -44,7 +45,7 @@ function Homes() {
         </p>
       )}
 
-      <div className={styles.list}>
+      {homes.length === 0 ? <NoHomes context="homes" /> : <div className={styles.list}>
         {homes.map((h) => (
           <Link key={h.id} to={`/more/home/${h.id}`} className={styles.card}>
             <div className={styles.hero} style={homeStyle(h.kind)}>
@@ -61,7 +62,7 @@ function Homes() {
             </div>
           </Link>
         ))}
-      </div>
+      </div>}
     </Page>
   );
 }

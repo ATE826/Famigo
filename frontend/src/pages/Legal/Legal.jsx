@@ -44,7 +44,7 @@ function Legal() {
         <ChipRow aria-label={t("legal.title")}>
           {documentOrder.map((id) => (
             <Chip key={id} to={`/legal/${id}`} active={id === doc} replace>
-              {t(`legal.docs.${id}`)}
+              {id==='push'?t('push.title'):t(`legal.docs.${id}`)}
             </Chip>
           ))}
         </ChipRow>

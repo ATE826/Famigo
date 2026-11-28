@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/ATE826/Famigo/backend/internal/httpx"
+	"github.com/ATE826/Famigo/backend/internal/models"
 )
 
 type Service struct {
@@ -58,4 +59,18 @@ func (s *Service) MarkRead(ctx context.Context, userID, id uuid.UUID) error {
 
 func (s *Service) MarkAllRead(ctx context.Context, userID uuid.UUID) error {
 	return markAllRead(s.db.WithContext(ctx), userID)
+}
+
+func (s *Service) Delete(ctx context.Context, userID, id uuid.UUID) error {
+	result := s.db.WithContext(ctx).Where("id=? AND user_id=?", id, userID).Delete(&models.Notification{})
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return httpx.NotFound("Уведомление не найдено")
+	}
+	return nil
+}
+func (s *Service) DeleteAll(ctx context.Context, userID uuid.UUID) error {
+	return s.db.WithContext(ctx).Where("user_id=?", userID).Delete(&models.Notification{}).Error
 }

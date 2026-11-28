@@ -34,3 +34,44 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+.pushCard {
+  gap: 12px;
+}
+.pushCard p {
+  margin: 0;
+  line-height: 1.5;
+}
+.pushTitle {
+  font-size: 18px;
+  margin: 0;
+}
+.pushConsent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pushConsent input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+.pushOff {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  text-align: left;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.pushOff:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

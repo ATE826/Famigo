@@ -1,3 +1,4 @@
+import EventDetail from "./pages/Calendar/EventDetail";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 
 import DataProvider from "./store/DataProvider.jsx";
@@ -95,6 +96,8 @@ function App() {
                   <Route path="/premium" element={<Premium />} />
                   <Route path="/budget/add" element={<BudgetAdd />} />
                   <Route path="/calendar/create" element={<CalendarCreate />} />
+<Route path="/calendar/event/:id" element={<EventDetail />} />
+<Route path="/calendar/event/:id/edit" element={<CalendarCreate />} />
                   <Route path="/chats/:id" element={<Chat />} />
                   <Route path="/chats/:id/info" element={<ChatInfo />} />
                   <Route path="/more/invite" element={<Invite />} />

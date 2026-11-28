@@ -8,6 +8,10 @@ package main
 import (
 	"context"
 	"errors"
+	"github.com/ATE826/Famigo/backend/internal/calendar"
+	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
+	"github.com/ATE826/Famigo/backend/internal/notifications"
+	"github.com/ATE826/Famigo/backend/internal/push"
 	"log/slog"
 	"net/http"
 	"os"
@@ -100,6 +104,13 @@ func run(log *slog.Logger) error {
 	if err := database.Migrate(ctx, db, log); err != nil {
 		return err
 	}
+
+	cipher, pushErr := fieldcrypt.New(cfg.MessageKeys)
+	if pushErr != nil {
+		return pushErr
+	}
+	go push.New(db, cfg.Push, cipher).Run(ctx, log)
+	go calendar.NewService(db, notifications.NewService(db)).RunReminders(ctx, log)
 
 	handler, err := server.New(cfg, db, log)
 	if err != nil {

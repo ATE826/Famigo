@@ -22,13 +22,16 @@ type Chat struct {
 }
 
 type Message struct {
-	ReadByAll bool            `json:"readByAll"`
-	Details   json.RawMessage `json:"details,omitempty"`
-	ID        uuid.UUID       `json:"id"`
-	UserID    *uuid.UUID      `json:"userId"`
-	Text      string          `json:"text"`
-	CreatedAt time.Time       `json:"createdAt"`
-	Deleted   bool            `json:"deleted"`
+	ReactionVersion int64           `json:"reactionVersion,omitempty"`
+	Reactions       []Reaction      `json:"reactions,omitempty"`
+	HiddenMediaIDs  []uuid.UUID     `json:"hiddenMediaIds,omitempty"`
+	ReadByAll       bool            `json:"readByAll"`
+	Details         json.RawMessage `json:"details,omitempty"`
+	ID              uuid.UUID       `json:"id"`
+	UserID          *uuid.UUID      `json:"userId"`
+	Text            string          `json:"text"`
+	CreatedAt       time.Time       `json:"createdAt"`
+	Deleted         bool            `json:"deleted"`
 }
 
 // События, которые сервер присылает по WebSocket.

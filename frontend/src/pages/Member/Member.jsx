@@ -17,13 +17,14 @@ import {
 import { roleLabels } from "../../utils/roles";
 import { t } from "../../i18n";
 import { memberNote } from "../../utils/members";
+import { presenceText } from "../../utils/presence";
 import { foodLabel } from "../ProfileFood/food";
 import styles from "./Member.module.css";
 
 function Member() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { members, homes, currentUserId, removeMember, updateMemberRole, showError } = useData();
+  const { members, homes, currentUserId, removeMember, updateMemberRole, showError, presence } = useData();
   const [confirming, setConfirming] = useState(false);
 
   const member = members.find((m) => m.id === id);
@@ -54,9 +55,10 @@ function Member() {
       <PageHeader title={member.name} subtitle={isMe ? t("member.itsYou") : memberNote(member, currentUserId)} to="/more/family" />
 
       <div className={styles.top}>
-        <Avatar letter={member.letter} tone={member.tone} photo={member.photo} size={72} />
+        <Avatar userId={member?.id} letter={member.letter} tone={member.tone} photo={member.photo} size={72} />
         <div className={styles.topText}>
           <span className={styles.name}>{member.name}</span>
+          {!isMe && <span className={styles.presence}>{presenceText(presence[member.id])}</span>}
           <span className={`${styles.role} ${styles[member.role]}`}>{roleLabels[member.role]}</span>
         </div>
       </div>

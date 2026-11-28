@@ -1,3 +1,5 @@
+import {useState} from "react";
+import QuickTask from "./QuickTask";
 import { Link } from "react-router-dom";
 import Avatar from "../../components/Avatar/Avatar";
 import Card from "../../components/Card/Card";
@@ -30,6 +32,7 @@ const MAX_TASKS = 3;
 
 function Main() {
   const { tapLogo } = useEasterEggs();
+  const [quickTask,setQuickTask]=useState(false);
   const {
     me: profile,
     operations,
@@ -100,7 +103,7 @@ function Main() {
             )}
           </Link>
           <Link to="/profile" className={styles.avatarLink} aria-label={t("nav.profile")}>
-            <Avatar letter={userLetter} tone={me?.tone} photo={me?.photo} size={44} />
+            <Avatar userId={me?.id} letter={userLetter} tone={me?.tone} photo={me?.photo} size={44} />
           </Link>
         </div>
       </header>
@@ -117,7 +120,7 @@ function Main() {
         <Link to="/more/family" className={styles.stack} aria-label={t("main.familyMembers")}>
           {members.map((m) => (
             <span key={m.id} className={styles.stackItem}>
-              <Avatar letter={m.letter} tone={m.tone} photo={m.photo} size={44} />
+              <Avatar userId={m?.id} letter={m.letter} tone={m.tone} photo={m.photo} size={44} />
             </span>
           ))}
         </Link>
@@ -127,7 +130,7 @@ function Main() {
         <div className={styles.notices}>
           {overdue.map((member) => (
             <div key={member.id} className={`${styles.notice} ${styles.noticeWarn}`}>
-              <Avatar letter={member.letter} tone={member.tone} photo={member.photo} size={44} />
+              <Avatar userId={member?.id} letter={member.letter} tone={member.tone} photo={member.photo} size={44} />
               <span className={styles.noticeText}>
                 <span className={styles.noticeTitle}>{member.name}</span>
                 <span className={styles.noticeSub}>{t("safety.checkin.overdueShort", { time: member.checkin.time })}</span>
@@ -308,33 +311,25 @@ function Main() {
             </Card>
           </Link>
 
-          <Card className={styles.later}>
+          <Card className={`${styles.later} ${styles.tasksCard}`}>
+            <Link to={myHome?`/more/home/${myHome.id}`:"/more/homes"} className={styles.tasksCardLink} aria-labelledby="main-tasks-heading"/>
             <div className={styles.cardHead}>
               <div className={styles.cardHeadText}>
-                <h2 className={styles.cardTitle}>{t("main.tasks")}</h2>
+                <h2 id="main-tasks-heading" className={styles.cardTitle}>{t("main.tasks")}</h2>
                 {myHome && <span className={styles.taskHome}>{myHome.name}</span>}
               </div>
               {tasks.length > 0 && <span className={styles.count}>{tasks.length}</span>}
             </div>
             {tasks.slice(0, MAX_TASKS).map((task) => (
-              <Link key={task.id} to={`/more/home/${myHome.id}`} className={styles.task}>
+              <div key={task.id} className={styles.task}>
                 <span className={styles.taskDot} />
                 <span className={styles.taskText}>{task.text}</span>
-              </Link>
+              </div>
             ))}
-            {!myHome && (
-              <Link to="/more/homes" className={styles.more}>
-                {t("main.chooseHome")}
-                <Icon name="chevron" size={16} />
-              </Link>
-            )}
-            {myHome && tasks.length === 0 && <p className={styles.tasksEmpty}>{t("main.allDone")}</p>}
-            {tasks.length > MAX_TASKS && (
-              <Link to={`/more/home/${myHome.id}`} className={styles.more}>
-                {t("main.moreTasks", { count: tasks.length - MAX_TASKS })}
-                <Icon name="chevron" size={16} />
-              </Link>
-            )}
+            {tasks.length===0&&<p className={styles.tasksEmpty}>{t('main.noTasks')}</p>}
+            {!myHome&&<p className={styles.tasksEmpty}>{t('main.chooseHome')}</p>}
+            {tasks.length>MAX_TASKS&&<span className={styles.more}>{t('main.moreTasks',{count:tasks.length-MAX_TASKS})}<Icon name="chevron" size={16}/></span>}
+            <button type="button" className={styles.quickTaskButton} onClick={()=>setQuickTask(true)}><Icon name="plus" size={18}/>{t('house.addTask')}</button>
           </Card>
 
           <Card className={`${styles.desktopOnly} ${styles.later}`}>
@@ -355,7 +350,7 @@ function Main() {
                     aria-label={count ? t("main.unreadIn", { name: c.name, count }) : c.name}
                   >
                     <span className={styles.quickAvatar}>
-                      <Avatar letter={c.letter} tone={c.tone} photo={c.photo} size={52} />
+                      <Avatar userId={c.personal ? c.id : undefined} letter={c.letter} tone={c.tone} photo={c.photo} size={52} />
                       {count > 0 && <span className={styles.quickBadge}>{count}</span>}
                     </span>
                     <span className={styles.quickName}>{c.name}</span>
@@ -382,6 +377,7 @@ function Main() {
           </Card>
         </div>
       </div>
+      {quickTask&&<QuickTask preferredHomeId={myHome?.id} onClose={()=>setQuickTask(false)}/>}
     </main>
   );
 }

@@ -19,6 +19,7 @@ const (
 var roleRank = map[string]int{RoleOwner: 3, RoleAdmin: 2, RoleMember: 1}
 
 type Family struct {
+	AvatarURL    *string   `json:"avatarUrl"`
 	ID           uuid.UUID `json:"id"`
 	Name         string    `json:"name"`
 	Role         string    `json:"role"`

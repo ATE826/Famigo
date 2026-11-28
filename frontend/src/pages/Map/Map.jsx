@@ -155,7 +155,7 @@ function Map() {
                         onClick={() => select(person)}
                       >
                         <span className={styles.bubble}>
-                          <Avatar
+                          <Avatar userId={person.member?.id}
                             letter={person.member.letter}
                             tone={person.member.tone}
                             photo={person.member.photo}
@@ -230,7 +230,7 @@ function Map() {
                     aria-pressed={isSelected}
                     onClick={() => select(person)}
                   >
-                    <Avatar letter={member.letter} tone={member.tone} photo={member.photo} size={44} />
+                    <Avatar userId={member?.id} letter={member.letter} tone={member.tone} photo={member.photo} size={44} />
                     <span className={styles.text}>
                       <span className={styles.name}>
                         {member.name}

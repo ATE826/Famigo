@@ -30,3 +30,5 @@
 @media(max-width:480px){.previewMask {width:min(68vw,42dvh);}.recordBar {right:60px;padding:10px 12px;gap:8px;min-height:66px;}.recordBar button {padding-inline:8px;font-size:13px;}.status {font-size:12px;}}
 
 .previewTimer {flex:none;padding:5px 12px;border-radius:16px;background:var(--card);color:var(--text);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.recordBar {bottom:calc(12px + env(safe-area-inset-bottom));height:48px;min-height:0;padding-block:0;}
+@media(max-width:480px){.recordBar {height:44px;min-height:0;padding-block:0;}}
