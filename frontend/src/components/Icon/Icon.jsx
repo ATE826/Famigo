@@ -1,4 +1,5 @@
 const paths = {
+ copy:"M9 9h12v12H9zM15 5V3H3v12h2",
  microphone:"M9 5a3 3 0 016 0v7a3 3 0 01-6 0V5zM5 10v2a7 7 0 0014 0v-2M12 19v3M8 22h8",
  pause:"M8 5v14M16 5v14",
  paperclip:"M21 11.5l-8.2 8.2a6 6 0 01-8.5-8.5l9.1-9.1a4 4 0 015.7 5.7l-9.2 9.1a2 2 0 01-2.8-2.8L16 5.8",

@@ -80,7 +80,7 @@ function BudgetHistory() {
                     const isIncome = o.type === "income";
                     return (
                       <div key={o.id} className={styles.row}>
-                        <Avatar letter={member?.letter ?? "?"} tone={member?.tone ?? "cream"} photo={member?.photo} size={38} />
+                        <Avatar userId={member?.id} letter={member?.letter ?? "?"} tone={member?.tone ?? "cream"} photo={member?.photo} size={38} />
                         <div className={styles.text}>
                           <span className={styles.title}>{o.title || o.desc || categoryLabel(o.category)}</span>
                           <span className={styles.sub}>

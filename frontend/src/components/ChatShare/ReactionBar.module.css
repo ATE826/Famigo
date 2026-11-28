@@ -1,0 +1,5 @@
+.bar {display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.bar button {display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 10px;border:1px solid transparent;border-radius:18px;background:var(--card);color:var(--text);font:inherit;font-size:16px;cursor:pointer;}
+.bar button span {font-size:12px;font-weight:600;}
+.bar button.mine {background:var(--primary-soft);border-color:var(--primary);}
+.bar button:focus-visible {outline:2px solid var(--primary);outline-offset:2px;}

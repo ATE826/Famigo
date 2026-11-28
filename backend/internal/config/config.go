@@ -19,9 +19,11 @@ import (
 	"github.com/ATE826/Famigo/backend/internal/auth"
 	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/ATE826/Famigo/backend/internal/mail"
+	"github.com/ATE826/Famigo/backend/internal/push"
 )
 
 type Config struct {
+	Push    push.Config
 	Captcha auth.CaptchaConfig
 	Mail    mail.Config
 	// Production включает строгий режим: обязательный JWT_SECRET, Secure-куки, HSTS.
@@ -95,9 +97,13 @@ func Load(log *slog.Logger) (Config, error) {
 		AllowedOrigins: splitList(getEnv("ALLOWED_ORIGINS", "http://localhost:5173")),
 		TrustedProxies: splitList(os.Getenv("TRUSTED_PROXIES")),
 		UploadDir:      getEnv("UPLOAD_DIR", "uploads"),
-		LegalVersion:   getEnv("LEGAL_VERSION", "2026-11-14.2"),
+		LegalVersion:   getEnv("LEGAL_VERSION", "2026-11-27.1"),
 	}
 
+	cfg.Push = push.Config{Enabled: getEnv("WEB_PUSH_ENABLED", "false") == "true", PublicKey: strings.TrimSpace(os.Getenv("VAPID_PUBLIC_KEY")), PrivateKey: strings.TrimSpace(os.Getenv("VAPID_PRIVATE_KEY")), Subject: getEnv("VAPID_SUBJECT", "mailto:famigonoreply@yandex.ru")}
+	if err := cfg.Push.Validate(); err != nil {
+		return Config{}, err
+	}
 	var err error
 	cfg.Captcha = auth.CaptchaConfig{ClientKey: strings.TrimSpace(os.Getenv("SMARTCAPTCHA_CLIENT_KEY")), ServerKey: strings.TrimSpace(os.Getenv("SMARTCAPTCHA_SERVER_KEY")), AllowedHosts: splitList(os.Getenv("SMARTCAPTCHA_ALLOWED_HOSTS"))}
 	if (cfg.Captcha.ClientKey == "") != (cfg.Captcha.ServerKey == "") {

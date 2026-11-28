@@ -82,7 +82,7 @@ function Profile() {
 
       <div className={styles.hero}>
         <span className={styles.ring} style={{ borderColor: ringColor }}>
-          <Avatar letter={me.letter} tone={me.tone} photo={me.photo} size={88} />
+          <Avatar userId={me?.id} letter={me.letter} tone={me.tone} photo={me.photo} size={88} />
         </span>
         <div className={styles.photoActions}>
           <label className={styles.photoButton}>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect,useState } from "react";
 import { useLocation } from "react-router-dom";
 import Card from "../../components/Card/Card";
 import MenuRow from "../../components/MenuRow/MenuRow";
@@ -7,13 +7,15 @@ import PageHeader from "../../components/PageHeader/PageHeader";
 import Segmented from "../../components/Segmented/Segmented";
 import { useData } from "../../store/DataContext";
 import { useTheme } from "../../store/ThemeContext";
-import { LANGUAGES, t } from "../../i18n";
+import { LANGUAGES, t, getLocale } from "../../i18n";
 import { useLanguage } from "../../i18n/LanguageContext";
 import Switch from "../../components/Switch/Switch";
 import Input from "../../components/Input/Input";
 import { errorText } from "../../api/client";
 import useGeoSharing from "../../hooks/useGeoSharing";
 import styles from "./Settings.module.css";
+import { clearChatCache,cacheBytes } from "../../utils/chatCache";
+import CacheConfirm from "./CacheConfirm";
 
 const themes = [
   { value: "light" },
@@ -33,6 +35,9 @@ function Settings() {
   const [password, setPassword] = useState("");
   const [confirmError, setConfirmError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [clearing,setClearing]=useState(false),[cacheNotice,setCacheNotice]=useState("");
+  const [cacheConfirm,setCacheConfirm]=useState(false),[bytes,setBytes]=useState(null);
+  useEffect(()=>{let active=true;const refresh=()=>cacheBytes().then(n=>{if(active)setBytes(n);});void refresh();const timer=setInterval(refresh,10000);return()=>{active=false;clearInterval(timer);};},[]);
 
   function askConfirm(kind) {
     setConfirm(kind);
@@ -129,6 +134,13 @@ function Settings() {
             <Switch checked={geo.on} onChange={(e) => geo.request(e.target.checked)} />
           </label>
         </Card>
+      </section>
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t("cache.title")}</h2>
+        <p className={styles.shareHint}>{bytes===null?t("cache.sizeUnknown"):t("cache.used",{size:new Intl.NumberFormat(getLocale(),{style:"unit",unit:bytes>=1024*1024?"megabyte":bytes>=1024?"kilobyte":"byte",unitDisplay:"short",maximumFractionDigits:2}).format(bytes/(bytes>=1024*1024?1024*1024:bytes>=1024?1024:1))})}</p>
+        <Card flush><MenuRow icon="trash" label={t("cache.clear")} sub={t("cache.description")} onClick={()=>setCacheConfirm(true)}/></Card>
+        {cacheConfirm&&<CacheConfirm busy={clearing} onCancel={()=>setCacheConfirm(false)} onConfirm={async()=>{if(clearing)return;setClearing(true);setCacheNotice("");try{await clearChatCache();setBytes(await cacheBytes());setCacheNotice(t("cache.cleared"));setCacheConfirm(false);}finally{setClearing(false);}}}/>}
+        {cacheNotice&&<p role="status">{cacheNotice}</p>}
       </section>
 
       <section className={styles.section}>

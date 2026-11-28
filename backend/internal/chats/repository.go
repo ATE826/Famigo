@@ -99,6 +99,9 @@ func listChats(db *gorm.DB, c *fieldcrypt.Cipher, familyID, userID uuid.UUID) ([
 		if msg, ok := lastBy[m.ChatID]; ok {
 			view := toMessage(c, msg)
 			views := []Message{view}
+			if err := filterHiddenMedia(db, userID, views); err != nil {
+				return nil, err
+			}
 			if err := fillViewStatus(db, m.ChatID, views); err != nil {
 				return nil, err
 			}
@@ -120,7 +123,7 @@ func listChats(db *gorm.DB, c *fieldcrypt.Cipher, familyID, userID uuid.UUID) ([
 
 // toMessage — сообщение для ответа API: текст расшифрован, у удалённых его нет.
 func toMessage(c *fieldcrypt.Cipher, m models.Message) Message {
-	msg := Message{ID: m.ID, UserID: m.UserID, CreatedAt: m.CreatedAt, Deleted: m.DeletedAt != nil}
+	msg := Message{ID: m.ID, UserID: m.UserID, CreatedAt: m.CreatedAt, Deleted: m.DeletedAt != nil, ReactionVersion: m.ReactionVersion}
 	if !msg.Deleted {
 		msg.Text = decryptText(c, m)
 		details, err := decryptDetails(c, m)
@@ -180,6 +183,12 @@ func listMessages(db *gorm.DB, c *fieldcrypt.Cipher, chatID, userID uuid.UUID, b
 	messages := make([]Message, len(rows))
 	for i, m := range rows {
 		messages[i] = toMessage(c, m)
+	}
+	if err := filterHiddenMedia(db, userID, messages); err != nil {
+		return nil, err
+	}
+	if err := populateReactions(db, messages); err != nil {
+		return nil, err
 	}
 	if err := fillViewStatus(db, chatID, messages); err != nil {
 		return nil, err

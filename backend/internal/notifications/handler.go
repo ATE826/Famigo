@@ -20,6 +20,27 @@ func (h *Handler) RegisterRoutes(authed *gin.RouterGroup) {
 	authed.GET("/notifications/unread-count", h.unreadCount)
 	authed.POST("/notifications/read-all", h.readAll)
 	authed.POST("/notifications/:notificationID/read", h.read)
+	authed.DELETE("/notifications/:notificationID", h.delete)
+	authed.DELETE("/notifications", h.deleteAll)
+}
+
+func (h *Handler) delete(c *gin.Context) {
+	id, err := httpx.ParamUUID(c, "notificationID")
+	if err == nil {
+		err = h.service.Delete(c.Request.Context(), auth.UserID(c), id)
+	}
+	if err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	httpx.NoContent(c)
+}
+func (h *Handler) deleteAll(c *gin.Context) {
+	if err := h.service.DeleteAll(c.Request.Context(), auth.UserID(c)); err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	httpx.NoContent(c)
 }
 
 // list — лента от новых к старым. Следующая страница: ?before=<createdAt последнего>.

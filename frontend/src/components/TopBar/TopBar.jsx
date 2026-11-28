@@ -28,7 +28,7 @@ export default function TopBar() {
         )}
       </Link>
       <Link to="/profile" className={styles.profile}>
-        <Avatar letter={me?.letter ?? ""} tone={me?.tone} photo={me?.photo} size={40} />
+        <Avatar userId={me?.id} letter={me?.letter ?? ""} tone={me?.tone} photo={me?.photo} size={40} />
         {me?.name}
       </Link>
     </header>

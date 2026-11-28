@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Fab from "../../components/Fab/Fab";
 import useSwipe from "../../hooks/useSwipe";
 import Icon from "../../components/Icon/Icon";
@@ -64,7 +64,9 @@ function Calendar() {
   const [selected, setSelected] = useState(TODAY);
   const [direction, setDirection] = useState("fade");
   const View = viewComponents[view];
-  const { members, events } = useData();
+  const { members, events, loadCalendarRange } = useData();
+  const [loadError,setLoadError]=useState('');
+  useEffect(()=>{let active=true;loadCalendarRange(dateKey(new Date(selected.getFullYear(),selected.getMonth(),-6)),dateKey(new Date(selected.getFullYear(),selected.getMonth()+1,8))).then(()=>{if(active)setLoadError('');}).catch(()=>{if(active)setLoadError(t('errors.network'));});return()=>{active=false;};},[selected,loadCalendarRange]);
   const year = selected.getFullYear();
   const extra = [...events, ...[year - 1, year, year + 1].flatMap((y) => birthdayEvents(members, y))];
 
@@ -87,6 +89,7 @@ function Calendar() {
 
   return (
     <Page fab wide {...swipe}>
+      {loadError&&<p role="alert">{loadError}</p>}
       <PageHeader
         title={t("calendar.title")}
         subtitle={t("calendar.subtitle")}

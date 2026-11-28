@@ -21,6 +21,7 @@ import (
 	"github.com/ATE826/Famigo/backend/internal/mail"
 	"github.com/ATE826/Famigo/backend/internal/notifications"
 	"github.com/ATE826/Famigo/backend/internal/products"
+	"github.com/ATE826/Famigo/backend/internal/push"
 	"github.com/ATE826/Famigo/backend/internal/recipes"
 	"github.com/ATE826/Famigo/backend/internal/subscriptions"
 	"github.com/ATE826/Famigo/backend/internal/users"
@@ -73,6 +74,7 @@ func registerRoutes(r *gin.Engine, cfg config.Config, db *gorm.DB, log *slog.Log
 	cookie := jsonAPI.Group("", refreshLimiter.ByIP("refresh:"), httpx.SameOrigin(cfg.AllowedOrigins))
 	authed := jsonAPI.Group("", auth.RequireAuth(tokens, db))
 	authedUpload := uploadAPI.Group("", auth.RequireAuth(tokens, db))
+	push.New(db, cfg.Push, messageCipher).RegisterRoutes(authed)
 	family := authed.Group("/families/:familyID", families.RequireMember(db), subsService.RequireHomeAccess())
 
 	sqlDB, err := db.DB()
@@ -87,6 +89,8 @@ func registerRoutes(r *gin.Engine, cfg config.Config, db *gorm.DB, log *slog.Log
 	users.NewHandler(usersService).RegisterRoutes(authed, authedUpload, api)
 	notifications.NewHandler(notifyService).RegisterRoutes(authed)
 	families.NewHandler(families.NewService(db, notifyService)).RegisterRoutes(authed, family)
+	families.NewHandler(families.NewService(db, notifyService)).RegisterPresence(authed, family)
+	families.NewHandler(families.NewService(db, notifyService)).RegisterAvatarRoute(authedUpload.Group("/families/:familyID", families.RequireMember(db)), cfg.UploadDir)
 	subscriptions.NewHandler(subsService).RegisterRoutes(family)
 	homes.NewHandler(homes.NewService(db, subsService)).RegisterRoutes(family)
 	products.NewHandler(products.NewService(db)).RegisterRoutes(family)

@@ -54,6 +54,25 @@ var (
 
 const avatarURLPrefix = "/api/uploads/avatars/"
 
+// SaveAvatarImage shares validation, metadata stripping and atomic storage with family photos.
+func SaveAvatarImage(uploadDir string, r io.Reader) (string, error) {
+	data, err := processAvatar(r)
+	if err != nil {
+		return "", err
+	}
+	store, err := newAvatarStore(uploadDir)
+	if err != nil {
+		return "", err
+	}
+	return store.save(data)
+}
+func RemoveAvatarImage(uploadDir string, url *string) {
+	store, err := newAvatarStore(uploadDir)
+	if err == nil {
+		store.remove(url)
+	}
+}
+
 // Распаковка большой фотографии занимает до сотни мегабайт памяти.
 // Одновременно обрабатываем не больше двух картинок: иначе сотня параллельных
 // загрузок съела бы всю память сервера.

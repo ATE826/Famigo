@@ -1,3 +1,4 @@
+import PushSettings from "./PushSettings";
 import Card from "../../components/Card/Card";
 import Page from "../../components/Page/Page";
 import PageHeader from "../../components/PageHeader/PageHeader";
@@ -22,6 +23,7 @@ function ProfileNotifications() {
       <PageHeader title={t("nav.notifications")} to="/settings" />
       <p className={styles.intro}>{t("notifySettings.intro")}</p>
 
+      <PushSettings/>
       <Card flush>
         {kinds.map((k) => (
           <label key={k.key} className={styles.row}>

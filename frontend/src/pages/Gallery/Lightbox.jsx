@@ -54,7 +54,7 @@ export default function Lightbox({ items, index, onOpen, onClose }) {
     <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("gallery.title")} {...swipe}>
       <header className={styles.head}>
         <span className={styles.who}>
-          <Avatar letter={author?.letter ?? "?"} tone={author?.tone ?? "cream"} photo={author?.photo} size={36} />
+          <Avatar userId={author?.id} letter={author?.letter ?? "?"} tone={author?.tone ?? "cream"} photo={author?.photo} size={36} />
           <span className={styles.whoText}>
             <span className={styles.name}>{author?.name ?? t("common.formerMember")}</span>
             <span className={styles.meta}>

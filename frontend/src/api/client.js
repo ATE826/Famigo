@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { cached, cachePut, cacheEpoch, cacheUser, cacheDelete } from "../utils/chatCache";
 
 // Клиент API. Access-токен хранится только в памяти (не в localStorage):
 // если на страницу проберётся чужой скрипт, достать токен из хранилища он не сможет.
@@ -124,10 +125,30 @@ export function errorText(error) {
   return key ? t(key) : (error?.message ?? t("errors.generic"));
 }
 
-export async function mediaBlob(path, {signal} = {}) {
+async function fetchMedia(path, {signal} = {}) {
   const request = () => fetch(BASE + path, {headers: accessToken ? {Authorization:`Bearer ${accessToken}`} : {}, credentials:'same-origin', signal});
   let response = await request();
   if(response.status === 401) {await refreshSession(); response=await request();}
   if(!response.ok) throw new Error(t('errors.generic'));
   return response.blob();
+}
+const mediaRequests = new Map();
+export async function mediaBlob(path, {signal,fresh=false} = {}) {
+  const version=cacheEpoch(), owner=cacheUser(), key=`${version}|${owner}|${path}|${fresh}`;
+  // Storage may be blocked or slow (notably on mobile). It must never hold up media.
+  let timer;
+  const hit=fresh?undefined:await Promise.race([cached("media",path),new Promise(resolve=>{timer=setTimeout(resolve,200);})]);
+  clearTimeout(timer);
+  if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+  if(hit instanceof Blob && hit.size>0)return hit;
+  if(hit)void cacheDelete("media",path);
+  // A viewer closing must not cancel a request used by another message thumbnail.
+  if(!mediaRequests.has(key))mediaRequests.set(key,(async()=>{
+    const blob=await fetchMedia(path);
+    if(owner===cacheUser())void cachePut("media",path,blob,version);
+    return blob;
+  })().finally(()=>mediaRequests.delete(key)));
+  const blob=await mediaRequests.get(key);
+  if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+  return blob;
 }

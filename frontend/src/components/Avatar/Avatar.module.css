@@ -7,6 +7,8 @@
   font-family: 'Golos Text', sans-serif;
   font-weight: 700;
 }
+.wrap {position:relative;display:inline-flex;flex:none;vertical-align:middle;}
+.online {position:absolute;right:0;bottom:0;background:var(--primary,#667A55);border:2px solid var(--card,#fff);border-radius:50%;box-sizing:content-box;pointer-events:none;}
 
 .photo {
   object-fit: cover;

@@ -35,12 +35,14 @@ import (
 	"github.com/gorilla/websocket"
 
 	"github.com/ATE826/Famigo/backend/internal/ai"
+	"github.com/ATE826/Famigo/backend/internal/calendar"
 	"github.com/ATE826/Famigo/backend/internal/chats"
 	"github.com/ATE826/Famigo/backend/internal/config"
 	"github.com/ATE826/Famigo/backend/internal/database"
 	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/ATE826/Famigo/backend/internal/mail"
 	"github.com/ATE826/Famigo/backend/internal/models"
+	"github.com/ATE826/Famigo/backend/internal/notifications"
 )
 
 const origin = "http://localhost:5173"
@@ -597,6 +599,114 @@ func TestAPIIntegration(t *testing.T) {
 	})
 
 	var bobID string
+	step("удаление уведомлений: только свои, одно или все", func(t *testing.T) {
+		a, b := newClient(t, srv.URL), newClient(t, srv.URL)
+		a.register("Notice A", email("notice-delete-a"))
+		b.register("Notice B", email("notice-delete-b"))
+		aid := uuid.MustParse(str(a.expect(200, "GET", "/api/me", nil).Body["id"]))
+		bid := uuid.MustParse(str(b.expect(200, "GET", "/api/me", nil).Body["id"]))
+		rows := []models.Notification{{UserID: aid, Type: "family", Title: "Delete one"}, {UserID: aid, Type: "family", Title: "Delete all"}, {UserID: bid, Type: "family", Title: "Keep other user"}}
+		if err := db.Create(&rows).Error; err != nil {
+			t.Fatal(err)
+		}
+		b.expect(404, "DELETE", "/api/notifications/"+rows[0].ID.String(), nil)
+		a.expect(204, "DELETE", "/api/notifications/"+rows[0].ID.String(), nil)
+		if count := a.expect(200, "GET", "/api/notifications/unread-count", nil).Body["count"]; count != float64(1) {
+			t.Fatalf("wrong unread after single delete: %v", count)
+		}
+		a.expect(204, "DELETE", "/api/notifications", nil)
+		if len(a.expect(200, "GET", "/api/notifications", nil).Body["items"].([]any)) != 0 {
+			t.Fatal("bulk delete did not clear own history")
+		}
+		if !strings.Contains(b.expect(200, "GET", "/api/notifications", nil).Raw, "Keep other user") {
+			t.Fatal("bulk delete removed another user's notification")
+		}
+		a.expect(204, "DELETE", "/api/notifications", nil)
+	})
+	step("реакции: любой участник, переключение, сохранение и защита", func(t *testing.T) {
+		prefix := "/api/families/" + familyID + "/chats/"
+		chats := anton.expect(200, "GET", "/api/families/"+familyID+"/chats", nil)
+		var chatID string
+		for _, raw := range chats.Body["items"].([]any) {
+			row := raw.(map[string]any)
+			if row["kind"] == "family" {
+				chatID = str(row["id"])
+			}
+		}
+		if chatID == "" {
+			t.Fatal("family chat missing")
+		}
+		msg := anton.expect(201, "POST", prefix+chatID+"/messages", map[string]any{"text": "reaction test"})
+		mid := str(msg.Body["id"])
+		defer db.Where("id=?", mid).Delete(&models.Message{})
+		path := prefix + chatID + "/messages/" + mid + "/reaction"
+		bob.expect(200, "PUT", path, map[string]any{"emoji": "👍"})
+		anton.expect(200, "PUT", path, map[string]any{"emoji": "👍"})
+		history := bob.expect(200, "GET", prefix+chatID+"/messages", nil)
+		if !strings.Contains(history.Raw, "reactions") || !strings.Contains(history.Raw, "👍") {
+			t.Fatal("reaction missing in history")
+		}
+		bob.expect(200, "PUT", path, map[string]any{"emoji": "❤️"})
+		cleared := bob.expect(200, "PUT", path, map[string]any{"emoji": "❤️"})
+		if strings.Contains(cleared.Raw, "❤️") {
+			t.Fatal("repeat did not remove reaction")
+		}
+		anton.expect(400, "PUT", path, map[string]any{"emoji": "invalid"})
+		foreign := newClient(t, srv.URL)
+		foreign.register("Reaction outsider", email("reaction-outsider"))
+		foreign.expect(404, "PUT", path, map[string]any{"emoji": "🔥"})
+		photo := anton.upload(prefix+chatID+"/media", "file", "photo.png", pngFile(t), "POST")
+		if photo.Status != 201 {
+			t.Fatalf("media upload: %s", photo.Raw)
+		}
+		defer db.Where("id=?", str(photo.Body["id"])).Delete(&models.Message{})
+		bob.expect(200, "PUT", prefix+chatID+"/messages/"+str(photo.Body["id"])+"/reaction", map[string]any{"emoji": "🎉"})
+		anton.expect(204, "DELETE", prefix+chatID+"/messages/"+mid, nil)
+		bob.expect(404, "PUT", path, map[string]any{"emoji": "👍"})
+	})
+	step("присутствие: активность, срок и доступ только семье", func(t *testing.T) {
+		path := "/api/families/" + familyID + "/presence"
+		before := bob.expect(200, "GET", path, nil)
+		if strings.Contains(before.Raw, `"online":true`) {
+			t.Fatal("new users incorrectly online")
+		}
+		anton.expect(204, "POST", "/api/me/presence", nil)
+		anton.expect(204, "POST", "/api/me/presence", nil) // Another device refreshes the same lease.
+		after := bob.expect(200, "GET", path, nil)
+		if !strings.Contains(after.Raw, `"online":true`) || !strings.Contains(after.Raw, `"lastSeenAt":"`) {
+			t.Fatal("presence heartbeat not visible to family")
+		}
+		outsider := newClient(t, srv.URL)
+		outsider.expect(401, "GET", path, nil)
+		if err := db.Exec("UPDATE users SET last_seen_at=now()-interval '61 seconds' WHERE id IN (SELECT user_id FROM family_members WHERE family_id=?)", familyID).Error; err != nil {
+			t.Fatal(err)
+		}
+		expired := bob.expect(200, "GET", path, nil)
+		if strings.Contains(expired.Raw, `"online":true`) || !strings.Contains(expired.Raw, `"lastSeenAt":"`) {
+			t.Fatal("expired lease lost last seen or stayed online")
+		}
+	})
+	step("аватар семьи: загрузка, сохранение и права", func(t *testing.T) {
+		path := "/api/families/" + familyID + "/avatar"
+		if r := bob.upload(path, "avatar", "photo.png", pngFile(t)); r.Status != 403 {
+			t.Fatalf("member changed family avatar: %d", r.Status)
+		}
+		r := anton.upload(path, "avatar", "photo.png", pngFile(t))
+		if r.Status != 200 {
+			t.Fatalf("family avatar upload: %s", r.Raw)
+		}
+		url := str(r.Body["avatarUrl"])
+		if !strings.HasPrefix(url, "/api/uploads/avatars/") {
+			t.Fatal("missing avatar URL")
+		}
+		d := bob.expect(200, "GET", "/api/families/"+familyID, nil)
+		if str(d.Body["avatarUrl"]) != url {
+			t.Fatal("avatar not shared or persisted")
+		}
+		if bad := anton.upload(path, "avatar", "bad.png", []byte("not an image")); bad.Status != 400 {
+			t.Fatalf("invalid image accepted: %d", bad.Status)
+		}
+	})
 	step("роли: правила как на фронтенде", func(t *testing.T) {
 		d := anton.expect(200, "GET", "/api/families/"+familyID, nil)
 		members := d.Body["members"].([]any)
@@ -881,6 +991,50 @@ func TestAPIIntegration(t *testing.T) {
 			t.Fatal(l.Raw)
 		}
 		bob.expect(400, "GET", "/api/families/"+familyID+"/events?from=1000-01-01&to=3000-01-01", nil)
+	})
+
+	step("calendar reminders and editing", func(t *testing.T) {
+		base := "/api/families/" + familyID + "/events"
+		now := time.Now().UTC().Truncate(time.Minute)
+		start := now.Add(29 * time.Minute)
+		input := map[string]any{"title": "Reminder test", "startsAt": start.Format(time.RFC3339), "memberIds": []string{bobID}, "reminderMinutes": 30, "recurrence": map[string]any{"frequency": "weekly", "interval": 2, "weekdays": []int{int(start.Weekday())}, "timeZone": "UTC"}}
+		event := anton.expect(201, "POST", base, input)
+		id := str(event.Body["id"])
+		bob.expect(200, "GET", base+"/"+id, nil)
+		anton.expect(204, "PATCH", "/api/families/"+familyID+"/members/"+bobID, map[string]any{"role": "member"})
+		bob.expect(403, "PUT", base+"/"+id, input)
+		bob.expect(403, "DELETE", base+"/"+id, nil)
+		anton.expect(204, "PATCH", "/api/families/"+familyID+"/members/"+bobID, map[string]any{"role": "admin"})
+		bob.expect(200, "PUT", base+"/"+id, input)
+		svc := calendar.NewService(db, notifications.NewService(db))
+		var before, after int64
+		db.Table("notifications").Where("user_id=? AND title=?", bobID, "Напоминание: Reminder test").Count(&before)
+		if err := svc.DeliverDue(ctx, now); err != nil {
+			t.Fatal(err)
+		}
+		if err := svc.DeliverDue(ctx, now); err != nil {
+			t.Fatal(err)
+		}
+		db.Table("notifications").Where("user_id=? AND title=?", bobID, "Напоминание: Reminder test").Count(&after)
+		if after-before != 1 {
+			t.Fatalf("reminder count %d", after-before)
+		}
+		var deliveries int64
+		db.Table("event_reminder_deliveries").Where("event_id=?", id).Count(&deliveries)
+		if deliveries != 1 {
+			t.Fatal("delivery not persisted")
+		}
+		input["title"] = "Edited event"
+		anton.expect(200, "PUT", base+"/"+id, input)
+		next := start.AddDate(0, 0, 14)
+		period := bob.expect(200, "GET", base+"?from="+next.Format("2006-01-02")+"&to="+next.AddDate(0, 0, 1).Format("2006-01-02"), nil)
+		if !strings.Contains(period.Raw, "Edited event") {
+			t.Fatal("recurrence missing")
+		}
+		input["memberIds"] = []string{uuid.NewString()}
+		anton.expect(422, "PUT", base+"/"+id, input)
+		anton.expect(204, "DELETE", base+"/"+id, nil)
+		bob.expect(404, "GET", base+"/"+id, nil)
 	})
 
 	step("чаты: XSS хранится текстом, чужой чат недоступен", func(t *testing.T) {
@@ -1341,6 +1495,70 @@ func TestAPIIntegration(t *testing.T) {
 			if got := bob.expect(200, "GET", target+"/media/"+forwardID, nil); got.Raw != string(pngFile(t)) {
 				t.Fatal("forwarded album file lost")
 			}
+		}
+		partial := anton.uploadAlbum(base+"/media", [][]byte{pngFile(t), pngFile(t), pngFile(t)}, map[string]string{"text": "Выбор вложений"})
+		if partial.Status != 201 {
+			t.Fatalf("partial album: %d %s", partial.Status, partial.Raw)
+		}
+		partialID := str(partial.Body["id"])
+		parts := partial.Body["details"].(map[string]any)["mediaItems"].([]any)
+		first, second, third := str(parts[0].(map[string]any)["id"]), str(parts[1].(map[string]any)["id"]), str(parts[2].(map[string]any)["id"])
+		bob.expect(404, "DELETE", base+"/messages/"+partialID+"?scope=all&mediaIds="+first, nil)
+		bob.expect(404, "DELETE", base+"/messages/"+partialID+"?scope=me&mediaIds="+first, nil)
+		anton.expect(400, "DELETE", base+"/messages/"+partialID+"?scope=all&mediaIds="+first+","+first, nil)
+		anton.expect(404, "DELETE", base+"/messages/"+partialID+"?scope=all&mediaIds="+uuid.NewString(), nil)
+		bob.expect(404, "POST", target+"/rich", map[string]any{"sourceChatId": chat, "forwardId": partialID, "mediaIds": []string{asset}})
+		singleForward := bob.expect(201, "POST", target+"/rich", map[string]any{"sourceChatId": chat, "forwardId": partialID, "mediaIds": []string{third}})
+		one := singleForward.Body["details"].(map[string]any)
+		if one["mediaItems"] != nil || one["media"] == nil || one["caption"] != "Выбор вложений" {
+			t.Fatalf("subset forward included wrong media: %v", one)
+		}
+		copiedID := str(one["media"].(map[string]any)["id"])
+		if copiedID == third {
+			t.Fatal("subset forward did not copy attachment")
+		}
+		changed := anton.expect(200, "DELETE", base+"/messages/"+partialID+"?scope=all&mediaIds="+first, nil)
+		if len(changed.Body["details"].(map[string]any)["mediaItems"].([]any)) != 2 {
+			t.Fatal("partial delete removed the entire album")
+		}
+		bob.expect(404, "GET", base+"/media/"+first, nil)
+		hiddenPart := anton.expect(200, "DELETE", base+"/messages/"+partialID+"?scope=me&mediaIds="+second, nil)
+		if str(hiddenPart.Body["details"].(map[string]any)["media"].(map[string]any)["id"]) != third {
+			t.Fatal("personal hide removed wrong attachment")
+		}
+		bob.expect(200, "GET", base+"/media/"+second, nil)
+		checkAlbum := func(c *client, expected int) {
+			found := false
+			for _, entry := range c.expect(200, "GET", base+"/messages", nil).Body["items"].([]any) {
+				row := entry.(map[string]any)
+				if str(row["id"]) != partialID {
+					continue
+				}
+				found = true
+				d := row["details"].(map[string]any)
+				count := 0
+				if d["media"] != nil {
+					count = 1
+				}
+				if d["mediaItems"] != nil {
+					count = len(d["mediaItems"].([]any))
+				}
+				if count != expected {
+					t.Fatalf("visible album count=%d want=%d", count, expected)
+				}
+			}
+			if !found {
+				t.Fatal("remaining album disappeared")
+			}
+		}
+		checkAlbum(anton, 1)
+		checkAlbum(bob, 2)
+		anton.expect(404, "POST", target+"/rich", map[string]any{"sourceChatId": chat, "forwardId": partialID, "mediaIds": []string{second}})
+		anton.expect(200, "DELETE", base+"/messages/"+partialID+"?scope=all&mediaIds="+third, nil)
+		checkAlbum(bob, 1)
+		anton.expect(200, "DELETE", base+"/messages/"+partialID+"?scope=all&mediaIds="+second, nil)
+		if got := bob.expect(200, "GET", target+"/media/"+copiedID, nil); got.Raw != string(pngFile(t)) {
+			t.Fatal("source deletion changed forwarded copy")
 		}
 		var messagesBefore, messagesAfter, filesBefore, filesAfter int64
 		db.Model(&models.Message{}).Where("chat_id = ?", chat).Count(&messagesBefore)

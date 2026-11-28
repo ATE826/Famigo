@@ -1,4 +1,8 @@
 const en = {
+  cache: {"confirmTitle":"Clear cache?","confirmText":"Messages and media will be removed only from this device. They remain on the server and download when you open a chat.","used":"Used: {size}","sizeUnknown":"Cache size unavailable","title": "Chat cache", "clear": "Clear cache", "description": "Messages and media on this device. Up to 100 MB for 7 days. Clearing does not delete server data.", "cleared": "Cache cleared. Chats will download again when opened."},
+  presence: {"yesterday":"yesterday","daysAgo":{"one": "{count} day ago", "other": "{count} days ago"},"online": "online", "offline": "offline", "lastSeen": "Last seen: {time}"},
+  push: {"test":"Test push","testPending":"Test queued. Wait a few seconds.","testAccepted":"Push accepted by the delivery service. Check your device notifications.","testFailed":"Push was rejected or the delivery service is unavailable. Try again later.","title": "Push notifications", "description": "Service notifications on this device, even with the tab closed. Message text and event titles are not sent to the lock screen.", "unsupported": "Push is unavailable in this browser. HTTPS and Web Push support are required.", "unavailable": "Push delivery is not configured on the server yet.", "consent": "I consent to processing my push subscription data for service notifications.", "terms": "Separate consent terms", "device": "Enable on this device", "browserHint": "The categories below also apply to push. Subscriptions last up to 90 days; sign-out requires setup again.", "allOff": "Turn off push on all devices", "ios": "On iPhone/iPad, open the site from the Home Screen (iOS/iPadOS 16.4+). Delivery depends on the browser, network and OS settings.", "permission": "The browser did not allow notifications. Check this site’s browser permissions."},
+  calendarExtra: {"open": "Open event: {title}", "none": "None", "repeat": "Repeat", "daily": "Every day", "weekly": "Every week", "monthly": "Every month", "yearly": "Every year", "biweekly": "Every 2 weeks", "custom": "Custom schedule", "unit": "Period", "interval": "Every N periods", "until": "Until date (optional)", "edit": "Edit event", "details": "Event details", "series": "Editing and deleting affect the entire series.", "author": "Created by", "ends": "Ends", "confirmDelete": "Delete this event and all repetitions?", "reminder30": "30 minutes before", "reminder60": "1 hour before", "reminder120": "2 hours before", "reminder1440": "1 day before", "reminder2880": "2 days before", "reminder10080": "1 week before", "reminderTitle": "Reminder: {title}"},
   homeAccess: {"title":"Home unavailable on your current plan","text":"Your home data is saved. Free includes the first 2 homes added; Premium includes the first 3. Upgrade to restore access."},
   reset: {
   accountMissing: "No account was found with this email",
@@ -260,6 +264,8 @@ const en = {
     codeLength: { one: "The code has {count} character", other: "The code has {count} characters" },
   },
   main: {
+    noTasks: "No tasks",
+    quickTaskNoHome: "Create a home before adding a task.",
     yourFamily: { one: "Your family: {count} person", other: "Your family: {count} people" },
     familyMembers: "Family members",
     availableIn: "Available in {month}",
@@ -423,6 +429,10 @@ const en = {
     copyCode: "Copy code",
   },
   homes: {
+    noHomesTitle: "No homes yet",
+    noHomesText: "Create your first home to keep your family’s residents, household tasks and groceries together.",
+    noHomesAction: "Create a home",
+    noHomesAsk: "Ask the owner or an administrator to create your family’s first home.",
     title: "Homes",
     add: "Add home",
     limit: "{plan} plan: {used} of {limit} homes",
@@ -508,7 +518,7 @@ const en = {
     unit: "Unit",
     expires: "Best before",
   },
-  notifications: {
+  notifications: {"deleteAll":"Delete all","deleteAllTitle":"Delete all notifications?","deleteAllText":"All your notifications will be deleted. This cannot be undone.",
     newCount: { one: "{count} new", other: "{count} new" },
     noNew: "Nothing new",
     readAll: "Mark all read",
@@ -896,7 +906,12 @@ const en = {
     "digit": "a digit",
     "sign": "a special character (e.g. ! @ # $ % & *)"
 },
-  chatRich: {
+  chatRich: {"retry":"Retry download","reactions":"Reactions","react":"React",
+    copy: "Copy",
+    copied: "Text copied",
+    copyFailed: "Could not copy the text. Check your browser permissions.",
+    download: "Download",
+    selectMedia: "Select attachment: {name}",
     previousMedia: "Previous media",
     nextMedia: "Next media",
     openVideo: "Open video",

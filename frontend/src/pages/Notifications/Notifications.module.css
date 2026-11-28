@@ -119,3 +119,26 @@
   color: var(--muted);
   font-size: 14px;
 }
+.headerActions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;}
+.headerActions button {min-height:44px;}
+.swipeRow {position:relative;overflow:hidden;}
+.rowContent {position:relative;display:flex;align-items:stretch;background:var(--card);transition:transform .18s ease;touch-action:pan-y;}
+.rowContent .item {flex:1;min-width:0;margin:0;border:0;border-radius:0;background:transparent;text-align:left;font:inherit;cursor:pointer;}
+.rowContent.unread {background:var(--unread);}
+.deleteOne {display:grid;place-items:center;flex:none;width:44px;border:0;background:transparent;color:var(--muted);cursor:pointer;}
+.deleteOne:focus-visible,.item:focus-visible {outline:2px solid var(--primary);outline-offset:-3px;}
+.swipeDelete {position:absolute;right:0;top:0;bottom:0;width:96px;border:0;background:var(--accent);color:var(--accent-text-2);font:inherit;font-weight:600;cursor:pointer;}
+.preview {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.title {overflow-wrap:anywhere;}
+.dialog {width:min(560px,calc(100vw - 32px));max-height:80dvh;overflow-y:auto;padding:24px;border:1px solid var(--border);border-radius:24px;background:var(--card);color:var(--text);box-shadow:0 16px 48px rgb(0 0 0 / 24%);}
+.dialog::backdrop {background:rgb(0 0 0 / 45%);}
+.dialog h2 {font-size:24px;margin:0 0 20px;}
+.fullBody {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:0 0 24px;}
+.dialogActions {display:flex;justify-content:flex-end;gap:12px;}
+.dialogActions button {min-height:44px;padding:10px 20px;border:1px solid var(--border);border-radius:12px;background:var(--primary);color:white;font:inherit;cursor:pointer;}
+.dialogActions .danger {background:var(--accent);color:var(--accent-text-2);}
+@media(max-width:480px){.item {gap:10px;padding:12px 8px;}.icon {width:34px;height:34px;}.meta {max-width:52px;}.time {font-size:10px;}.deleteOne {width:36px;}.headerActions {max-width:150px;}.headerActions button {font-size:12px;padding-left:8px;}}
+@media(prefers-reduced-motion:reduce){.rowContent {transition:none;}}
+@media(max-width:480px){.deleteOne {width:44px;}}
+.headerActions {width:100%;max-width:none;justify-content:space-between;border-bottom:1px solid var(--border);}
+@media(max-width:480px){.headerActions {max-width:none;}.headerActions button {font-size:14px;}}

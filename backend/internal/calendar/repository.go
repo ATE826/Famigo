@@ -1,6 +1,8 @@
 package calendar
 
 import (
+	"encoding/json"
+	"sort"
 	"time"
 
 	"github.com/google/uuid"
@@ -14,8 +16,10 @@ func toEvent(e models.Event) Event {
 	for i, m := range e.Members {
 		ids[i] = m.UserID
 	}
+	var rule Rule
+	_ = json.Unmarshal([]byte(e.Recurrence), &rule)
 	return Event{
-		ID: e.ID, CreatedBy: e.CreatedBy, Title: e.Title, Description: e.Description,
+		SeriesID: e.ID, ReminderMinutes: e.ReminderMinutes, Recurrence: rule, ID: e.ID, CreatedBy: e.CreatedBy, Title: e.Title, Description: e.Description,
 		StartsAt: e.StartsAt, EndsAt: e.EndsAt, Place: e.Place, MemberIDs: ids, CreatedAt: e.CreatedAt,
 	}
 }
@@ -23,16 +27,26 @@ func toEvent(e models.Event) Event {
 func list(db *gorm.DB, familyID uuid.UUID, from, to time.Time) ([]Event, error) {
 	var rows []models.Event
 	err := db.Preload("Members").
-		Where("family_id = ? AND starts_at >= ? AND starts_at < ?", familyID, from, to).
+		Where("family_id = ? AND starts_at < ? AND (starts_at >= ? OR recurrence <> '{}'::jsonb)", familyID, to, from).
 		Order("starts_at").
 		Find(&rows).Error
 	if err != nil {
 		return nil, err
 	}
-	events := make([]Event, len(rows))
-	for i, e := range rows {
-		events[i] = toEvent(e)
+	events := []Event{}
+	for _, row := range rows {
+		e := toEvent(row)
+		for _, at := range occurrences(e, from, to) {
+			copy := e
+			copy.StartsAt = at
+			if e.EndsAt != nil {
+				end := at.Add(e.EndsAt.Sub(e.StartsAt))
+				copy.EndsAt = &end
+			}
+			events = append(events, copy)
+		}
 	}
+	sort.Slice(events, func(i, j int) bool { return events[i].StartsAt.Before(events[j].StartsAt) })
 	return events, nil
 }
 
@@ -57,7 +71,8 @@ func insert(db *gorm.DB, familyID, userID uuid.UUID, in eventInput) (uuid.UUID, 
 	for i, id := range in.MemberIDs {
 		members[i] = models.EventMember{UserID: id}
 	}
-	e := models.Event{
+	raw, _ := json.Marshal(in.Recurrence)
+	e := models.Event{ReminderMinutes: in.ReminderMinutes, Recurrence: string(raw),
 		FamilyID: familyID, CreatedBy: &userID, Title: in.Title, Description: in.Description,
 		StartsAt: in.StartsAt, EndsAt: in.EndsAt, Place: in.Place, Members: members,
 	}

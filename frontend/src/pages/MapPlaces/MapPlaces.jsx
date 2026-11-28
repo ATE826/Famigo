@@ -74,7 +74,7 @@ function MapPlaces() {
                 if (!member) return null;
                 return (
                   <div key={event.id} className={styles.event}>
-                    <Avatar letter={member.letter} tone={member.tone} photo={member.photo} size={40} />
+                    <Avatar userId={member?.id} letter={member.letter} tone={member.tone} photo={member.photo} size={40} />
                     <span className={styles.rowText}>
                       <span className={styles.rowTitle}>{member.name}</span>
                       <span className={styles.rowHint}>

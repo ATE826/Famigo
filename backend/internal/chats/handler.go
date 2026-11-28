@@ -3,6 +3,7 @@ package chats
 import (
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -50,6 +51,7 @@ func (h *Handler) RegisterRoutes(authed, family, public *gin.RouterGroup) {
 	family.POST("/chats/direct", h.openDirect)
 	family.PATCH("/chats/:chatID", h.updateSettings)
 	family.GET("/chats/:chatID/messages", h.messages)
+	family.PUT("/chats/:chatID/messages/:messageID/reaction", h.reaction)
 	family.POST("/chats/:chatID/messages", h.send)
 	family.DELETE("/chats/:chatID/messages/:messageID", h.deleteMessage)
 	family.POST("/chats/:chatID/read", h.markRead)
@@ -145,6 +147,34 @@ func (h *Handler) deleteMessage(c *gin.Context) {
 		return
 	}
 	messageID, err := httpx.ParamUUID(c, "messageID")
+	if err == nil && c.Query("mediaIds") != "" {
+		scope := c.DefaultQuery("scope", "all")
+		if scope != "all" && scope != "me" {
+			httpx.Respond(c, httpx.BadRequest("invalid_scope", "Неизвестный вариант удаления"))
+			return
+		}
+		values := strings.Split(c.Query("mediaIds"), ",")
+		ids := make([]uuid.UUID, 0, len(values))
+		if len(values) > 10 {
+			httpx.Respond(c, httpx.BadRequest("invalid_media_selection", "Слишком много вложений"))
+			return
+		}
+		for _, value := range values {
+			mediaID, e := uuid.Parse(value)
+			if e != nil {
+				httpx.Respond(c, httpx.BadRequest("invalid_media_selection", "Некорректное вложение"))
+				return
+			}
+			ids = append(ids, mediaID)
+		}
+		message, e := h.service.RemoveMedia(c.Request.Context(), families.FamilyID(c), chatID, messageID, auth.UserID(c), ids, scope)
+		if e != nil {
+			httpx.Respond(c, e)
+			return
+		}
+		httpx.OK(c, message)
+		return
+	}
 	if err == nil {
 		switch c.DefaultQuery("scope", "all") {
 		case "me":

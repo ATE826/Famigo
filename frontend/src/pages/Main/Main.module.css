@@ -785,3 +785,11 @@
     gap: 16px;
   }
 }
+
+.tasksCard {position:relative;}
+.tasksCardLink {position:absolute;inset:0;z-index:1;border-radius:inherit;}
+.tasksCardLink:focus-visible {outline:2px solid var(--primary);outline-offset:3px;}
+.tasksCard:has(.tasksCardLink:hover) {border-color:var(--primary);}
+.quickTaskButton {position:relative;z-index:2;display:flex;align-items:center;align-self:flex-start;gap:7px;min-height:44px;padding:7px 10px;margin-left:-10px;border:0;border-radius:10px;background:transparent;color:var(--link);font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+.quickTaskButton:hover {background:var(--primary-soft);}
+.quickTaskButton:focus-visible {outline:2px solid var(--primary);outline-offset:2px;}

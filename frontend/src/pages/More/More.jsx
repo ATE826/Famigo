@@ -29,7 +29,7 @@ function More() {
 
       <Link to="/profile" className={styles.link}>
         <Card className={styles.profile}>
-          <Avatar letter={me?.letter ?? ""} tone={me?.tone} photo={me?.photo} size={56} />
+          <Avatar userId={me?.id} letter={me?.letter ?? ""} tone={me?.tone} photo={me?.photo} size={56} />
           <div className={styles.profileText}>
             <span className={styles.name}>{me?.name}</span>
             <span className={styles.email}>{me?.email}</span>

@@ -113,7 +113,7 @@ func listFamilies(db *gorm.DB, userID uuid.UUID) ([]Family, error) {
 	}
 	result := make([]Family, len(memberships))
 	for i, m := range memberships {
-		result[i] = Family{ID: m.Family.ID, Name: m.Family.Name, Role: m.Role, MembersCount: counts[m.FamilyID], CreatedAt: m.Family.CreatedAt}
+		result[i] = Family{ID: m.Family.ID, Name: m.Family.Name, AvatarURL: m.Family.AvatarURL, Role: m.Role, MembersCount: counts[m.FamilyID], CreatedAt: m.Family.CreatedAt}
 	}
 	return result, nil
 }
@@ -129,7 +129,7 @@ func getDetails(db *gorm.DB, familyID, userID uuid.UUID) (Details, error) {
 	}
 	return Details{
 		Family: Family{
-			ID: me.Family.ID, Name: me.Family.Name, Role: me.Role,
+			ID: me.Family.ID, Name: me.Family.Name, Role: me.Role, AvatarURL: me.Family.AvatarURL,
 			MembersCount: len(members), CreatedAt: me.Family.CreatedAt,
 		},
 		OpeningBalance: me.Family.OpeningBalance,

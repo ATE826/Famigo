@@ -53,3 +53,21 @@
 .openVideo:focus-visible {outline:2px solid white;outline-offset:-4px;}
 .album .tile .videoPreview {width:100%;height:100%;}
 @media(max-width:600px){.viewerHeader {gap:12px;}.viewerPrev {left:8px;}.viewerNext {right:8px;}}
+
+.media {position:relative;}
+.selectingMedia {cursor:pointer;}
+.selectingMedia :is(button,video,audio) {pointer-events:none;}
+.mediaCheck {position:absolute;right:7px;top:7px;z-index:3;display:grid;place-items:center;width:22px;height:22px;border:2px solid white;border-radius:50%;background:rgb(20 23 19 / 40%);color:white;pointer-events:none;}
+.selectedMedia .mediaCheck {background:var(--primary);}
+.selectingMedia:focus-visible {outline:none;}
+.selectingMedia:focus-visible .mediaCheck {box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--primary);}
+.fileDownload {display:flex;align-items:center;gap:10px;max-width:100%;min-height:48px;border:0;background:transparent;color:var(--link);font:inherit;overflow-wrap:anywhere;cursor:pointer;}
+.viewerDownloadError {margin:0;padding:0 24px;color:var(--accent);font-size:14px;}
+.roundSeek {position:absolute;z-index:2;bottom:9px;left:25%;width:50%;height:28px;margin:0;accent-color:var(--primary);touch-action:none;cursor:pointer;}
+.round:has(.roundSeek) .roundTime {bottom:42px;}
+.viewerStage {touch-action:pan-y pinch-zoom;}
+.viewerContent img {-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
+.roundPoster {position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;border-radius:50%;pointer-events:none;}
+.round button svg {transition:opacity .18s ease;}
+.round button svg.hiddenPause {opacity:0;}
+.round .roundSeek {position:absolute;bottom:4px;left:23%;width:54%;min-height:44px;height:44px;color:#fff;filter:drop-shadow(0 1px 2px rgb(0 0 0 / 50%));}
