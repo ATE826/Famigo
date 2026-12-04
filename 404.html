@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/Famigo/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="manifest" href="/Famigo/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/Famigo/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Famigo" />
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet" />
+    <title>Famigo - семейная экосистема</title>
+    <script>
+      (function () {
+        try {
+          var saved = null;
+          try {
+            saved = localStorage.getItem("famigo-theme-v2");
+          } catch (e) {}
+          var mode = saved === "light" || saved === "dark" ? saved : "system";
+          var dark =
+            mode === "dark" ||
+            (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          var palette = "famigo"; try { palette=localStorage.getItem("famigo-palette-v1"); } catch(e) {}
+          var colors = {famigo:["#F5F3EE","#151713"],ocean:["#F0F5F8","#121C23"],lavender:["#F6F2F8","#1C1722"],terra:["#FAF2EB","#241A16"],graphite:["#F2F3F5","#181B1F"]};
+          if (!Object.prototype.hasOwnProperty.call(colors,palette)) palette="famigo";
+          document.documentElement.setAttribute("data-palette",palette);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", colors[palette][dark ? 1 : 0]);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/Famigo/assets/index-CxoK-wZd.js"></script>
+    <link rel="stylesheet" crossorigin href="/Famigo/assets/index-CyzC1lt0.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
