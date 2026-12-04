@@ -16,6 +16,7 @@ import useGeoSharing from "../../hooks/useGeoSharing";
 import styles from "./Settings.module.css";
 import { clearChatCache,cacheBytes } from "../../utils/chatCache";
 import CacheConfirm from "./CacheConfirm";
+import PalettePicker from "./PalettePicker";
 
 const themes = [
   { value: "light" },
@@ -84,6 +85,7 @@ function Settings() {
             onChange={setTheme}
             label={t("settings.theme")}
           />
+          <PalettePicker/>
         </Card>
       </section>
 

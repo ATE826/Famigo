@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ThemeContext } from "./ThemeContext";
+import { PALETTE_KEY,PALETTES,readPalette } from "./palettes";
 
 const STORAGE_KEY = "famigo-theme-v2";
 const THEMES = ["light", "dark", "system"];
@@ -26,14 +27,17 @@ function resolveTheme(theme) {
 
 const THEME_COLORS = { light: "#F5F3EE", dark: "#151713" };
 
-function setRootTheme(theme) {
+function setRootTheme(theme,palette) {
   const resolved = resolveTheme(theme);
   document.documentElement.dataset.theme = resolved;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[resolved]);
+  document.documentElement.dataset.palette=palette;
+  const colors=PALETTES.find(p=>p.id===palette)??PALETTES[0];
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colors[resolved]??THEME_COLORS[resolved]);
 }
 
 export default function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(readTheme);
+  const [palette,setPaletteState]=useState(readPalette);
   const timer = useRef(null);
 
   // Плавная смена: браузер делает снимок страницы до и после и плавно переходит
@@ -56,16 +60,18 @@ export default function ThemeProvider({ children }) {
   }
 
   useEffect(() => {
-    setRootTheme(theme);
+    setRootTheme(theme,palette);
 
     if (theme !== "system") return undefined;
     const query = window.matchMedia(DARK_QUERY);
-    const onSystemChange = () => setRootTheme(theme);
+    const onSystemChange = () => setRootTheme(theme,palette);
     query.addEventListener("change", onSystemChange);
     return () => query.removeEventListener("change", onSystemChange);
-  }, [theme]);
+  }, [theme,palette]);
+  useEffect(()=>{const sync=e=>{if(e.key===PALETTE_KEY)setPaletteState(readPalette());if(e.key===STORAGE_KEY)setThemeState(readTheme());};window.addEventListener("storage",sync);return()=>{window.removeEventListener("storage",sync);clearTimeout(timer.current);};},[]);
 
   function setTheme(value) {
+    if(!THEMES.includes(value))return;
     try {
       localStorage.setItem(STORAGE_KEY, value);
     } catch {
@@ -73,9 +79,14 @@ export default function ThemeProvider({ children }) {
     }
     animateThemeChange(() => {
       flushSync(() => setThemeState(value));
-      setRootTheme(value);
+      setRootTheme(value,palette);
     });
   }
 
-  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+  function setPalette(value){
+    if(!PALETTES.some(p=>p.id===value))return;
+    try{localStorage.setItem(PALETTE_KEY,value);}catch{/* Keep the choice for this session. */}
+    animateThemeChange(()=>{flushSync(()=>setPaletteState(value));setRootTheme(theme,value);});
+  }
+  return <ThemeContext.Provider value={{ theme, setTheme,palette,setPalette }}>{children}</ThemeContext.Provider>;
 }

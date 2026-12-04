@@ -29,7 +29,7 @@
 }
 
 .hill {
-  fill: #8FA37E;
+  fill: var(--palette-primary-8fa37e,#8FA37E);
 }
 
 .ground {
@@ -37,7 +37,7 @@
 }
 
 .wall {
-  fill: #F5F3EE;
+  fill: var(--palette-accent-f5f3ee,#F5F3EE);
 }
 
 .roof {

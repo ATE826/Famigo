@@ -17,10 +17,10 @@ import { errorText } from "../../api/client";
 import styles from "./Profile.module.css";
 
 const tones = [
-  { value: "green", color: "#667A55" },
-  { value: "terra", color: "#D38A62" },
-  { value: "mint", color: "#E5EBE0", outlined: true },
-  { value: "cream", color: "#F5F3EE", outlined: true },
+  { value: "green", color: "var(--palette-primary-667a55,#667A55)" },
+  { value: "terra", color: "var(--palette-accent-d38a62,#D38A62)" },
+  { value: "mint", color: "var(--secondary-soft,#E5EBE0)", outlined: true },
+  { value: "cream", color: "var(--palette-accent-f5f3ee,#F5F3EE)", outlined: true },
   { value: "graphite", color: "#20221F", outlined: true },
 ];
 

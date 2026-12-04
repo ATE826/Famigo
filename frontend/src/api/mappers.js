@@ -97,7 +97,7 @@ export function mapHome(h, tasks = []) {
     kind: h.kind,
     place: h.place ?? "",
     rooms: h.rooms,
-    people: h.peopleCount,
+    people: h.residents?.length ?? 0,
     residents: h.residents ?? [],
     tasks: tasks.map((task) => ({
       id: task.id,
@@ -114,7 +114,6 @@ export function homeToApi(home) {
     kind: home.kind,
     place: home.place || null,
     rooms: Number(home.rooms),
-    peopleCount: Number(home.people),
   };
 }
 

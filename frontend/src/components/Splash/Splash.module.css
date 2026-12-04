@@ -9,13 +9,13 @@
 .logo {
   width: 72px;
   height: 72px;
-  padding-right: 4px;
+  padding-right: 8px;
   border-radius: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--primary);
-  color: #F5F3EE;
+  color: var(--palette-accent-f5f3ee,#F5F3EE);
   font-family: "Pacifico", cursive;
   font-size: 36px;
   animation: pulse 1.2s ease-in-out infinite;

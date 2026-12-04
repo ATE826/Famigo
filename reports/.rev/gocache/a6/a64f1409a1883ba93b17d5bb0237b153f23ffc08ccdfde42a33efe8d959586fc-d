@@ -1,6 +1,0 @@
-./handler.go
-./model.go
-./repository.go
-./schedule.go
-./service.go
-./schedule_test.go

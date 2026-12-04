@@ -37,15 +37,13 @@ type homeRequest struct {
 func (r homeRequest) validate() (homeInput, error) {
 	v := httpx.NewValidator()
 	in := homeInput{
-		Name:        v.Text("name", r.Name, 1, 20),
-		Kind:        r.Kind,
-		Place:       v.OptionalText("place", r.Place, 80, false),
-		Rooms:       r.Rooms,
-		PeopleCount: r.PeopleCount,
+		Name:  v.Text("name", r.Name, 1, 20),
+		Kind:  r.Kind,
+		Place: v.OptionalText("place", r.Place, 80, false),
+		Rooms: r.Rooms,
 	}
 	v.OneOf("kind", r.Kind, kinds...)
 	v.Check(r.Rooms >= 1 && r.Rooms <= 99, "rooms", "От 1 до 99")
-	v.Check(r.PeopleCount >= 0 && r.PeopleCount <= 30, "peopleCount", "От 0 до 30")
 	return in, v.Err()
 }
 

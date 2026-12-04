@@ -3,10 +3,10 @@
 .imageButton:focus-visible {outline:2px solid var(--primary);outline-offset:3px;}
 .media img,.media video {display:block;width:auto;height:auto;max-width:min(440px,64vw);max-height:340px;object-fit:contain;border-radius:12px;}
 .forwarded {display:block;margin-bottom:6px;font-size:11px;color:var(--link);}
-.quote {border-left:3px solid var(--primary);padding:6px 10px;margin:0 0 8px;background:rgb(102 122 85 / 8%);border-radius:0 8px 8px 0;color:var(--link);font-size:12px;overflow-wrap:anywhere;}
+.quote {border-left:3px solid var(--primary);padding:6px 10px;margin:0 0 8px;background:color-mix(in srgb,var(--primary) 8%,transparent);border-radius:0 8px 8px 0;color:var(--link);font-size:12px;overflow-wrap:anywhere;}
 .recipe {display:grid;gap:10px;max-width:400px;}
 .quote {display:block;width:100%;border-top:0;border-right:0;border-bottom:0;text-align:left;font-family:inherit;line-height:1.5;cursor:pointer;}
-.quote:hover {background:rgb(102 122 85 / 15%);}
+.quote:hover {background:color-mix(in srgb,var(--primary) 15%,transparent);}
 .quote:focus-visible {outline:2px solid var(--primary);outline-offset:2px;}
 .recipeTitle {font-size:15px;line-height:1.4;font-weight:700;}
 .recipeMeta,.amount {color:var(--muted);font-size:12px;}

@@ -1,5 +1,5 @@
 import {withHiddenMedia} from "../utils/chatMessage";
-import { cached, cachePut, cacheEpoch, setCacheUser, clearChatCache, invalidateChatMedia } from "../utils/chatCache";
+import { cached, cachePut, cacheEpoch, setCacheUser, clearChatCache, retainFamilyCache, invalidateChatMedia } from "../utils/chatCache";
 import {identity as pushIdentity,clearLocalPush} from "../utils/webPush";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unitStep } from "../pages/Fridge/products";
@@ -146,7 +146,16 @@ export default function DataProvider({ children }) {
           setSubscription(mapSubscription(sub));
           await loadHomes(familyId);
         }
-      } catch { /* A temporary network failure must not end the session. */ }
+      } catch (error) {
+        if (!stopped && (error.status === 403 || error.status === 404)) {
+          const membership = await api("/families").catch(() => null);
+          if (!stopped && membership && !membership.items.some(item => item.id === familyId)) {
+            setCacheUser(null);
+            await clearChatCache(false);
+            window.location.reload();
+          }
+        }
+      }
       finally { busy = false; }
     }
     const timer = setInterval(refreshPlan, 30000);
@@ -156,6 +165,7 @@ export default function DataProvider({ children }) {
 
   // Ссылки для обработчиков WebSocket: им нужны свежие значения без переподключения.
   const familyRef = useRef(null);
+  const savingProducts = useRef(new Set());
   const meRef = useRef(null);
   const chatIdsRef = useRef({});
   const activeChatRef = useRef(null);
@@ -316,6 +326,7 @@ export default function DataProvider({ children }) {
     setCacheUser(profile.id);
     setNotificationSettings(mapSettings(profile.settings));
     const { items } = await api("/families");
+    await retainFamilyCache(profile.id, items[0]?.id);
     if (items.length === 0) {
       setStatus("noFamily");
       return;
@@ -589,16 +600,24 @@ export default function DataProvider({ children }) {
     setProducts((list) => list.map((p) => (p.id === id ? mapProduct(saved) : p)));
   }
 
-  function changeQty(id, direction) {
+  async function changeQty(id, direction) {
     const product = products.find((p) => p.id === id);
-    if (!product) return;
+    if (!product || savingProducts.current.has(id)) return;
+    const fid = familyRef.current;
+    savingProducts.current.add(id);
     const qty = Math.round((product.qty + direction * unitStep(product.unit)) * 1000) / 1000;
-    if (qty > 0) {
-      setProducts((list) => list.map((p) => (p.id === id ? { ...p, qty } : p)));
-      quietly(api(base(`/homes/${product.homeId}/products/${id}`), { method: "PUT", body: productToApi({ ...product, qty }) }));
-    } else {
-      setProducts((list) => list.filter((p) => p.id !== id));
-      quietly(api(base(`/homes/${product.homeId}/products/${id}`), { method: "DELETE" }));
+    try {
+      if (qty > 0) {
+        await updateProduct(id, { qty });
+      } else {
+        await api(base(`/homes/${product.homeId}/products/${id}`), { method: "DELETE" });
+        setProducts(list => list.filter(item => item.id !== id));
+      }
+    } catch (error) {
+      showError(error);
+      if (fid === familyRef.current) await loadHomes(fid).catch(() => {});
+    } finally {
+      savingProducts.current.delete(id);
     }
   }
 

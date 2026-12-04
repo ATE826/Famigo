@@ -18,7 +18,7 @@
 .frame {
   position: absolute;
   inset: 20%;
-  border: 3px solid #F5F3EE;
+  border: 3px solid var(--palette-accent-f5f3ee,#F5F3EE);
   border-radius: 20px;
   box-shadow: 0 0 0 999px rgba(32, 34, 31, 0.45);
   pointer-events: none;
@@ -31,7 +31,7 @@
   bottom: 14px;
   margin: 0;
   text-align: center;
-  color: #F5F3EE;
+  color: var(--palette-accent-f5f3ee,#F5F3EE);
   font-size: 14px;
 }
 
