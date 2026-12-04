@@ -23,6 +23,19 @@ async function transact(mode, action) {
   }); } catch { return undefined; } finally { db?.close(); }
 }
 export function setCacheUser(id) { if (user !== id) { epoch++; user = id; } }
+export async function retainFamilyCache(owner, familyId) {
+  await transact("readwrite", store => {
+    const rows = store.openCursor();
+    rows.onsuccess = () => {
+      const cursor = rows.result;
+      if (!cursor || user !== owner) return;
+      const entry = cursor.value;
+      const prefix = entry.kind === "messages" ? `${familyId}/` : `/families/${familyId}/`;
+      if (!familyId || entry.owner !== owner || !entry.key.startsWith(prefix)) cursor.delete();
+      cursor.continue();
+    };
+  });
+}
 export async function cacheBytes() {
   const owner=user;let total=0;
   const result=await transact("readonly",store=>{const r=store.openCursor();r.onsuccess=()=>{const c=r.result;if(!c)return;if(c.value.owner===owner)total+=c.value.size||0;c.continue();};return()=>total;});

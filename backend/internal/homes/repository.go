@@ -26,7 +26,7 @@ func toHome(h models.Home) Home {
 		residents[i] = r.UserID
 	}
 	return Home{
-		ID: h.ID, Name: h.Name, Kind: h.Kind, Place: h.Place, Rooms: h.Rooms, PeopleCount: h.PeopleCount,
+		ID: h.ID, Name: h.Name, Kind: h.Kind, Place: h.Place, Rooms: h.Rooms, PeopleCount: len(residents),
 		Residents: residents, OpenTasks: h.OpenTasks, CreatedAt: h.CreatedAt,
 	}
 }
@@ -73,14 +73,14 @@ func countHomes(db *gorm.DB, familyID uuid.UUID) (int, error) {
 }
 
 func insertHome(db *gorm.DB, familyID uuid.UUID, in homeInput) (uuid.UUID, error) {
-	h := models.Home{FamilyID: familyID, Name: in.Name, Kind: in.Kind, Place: in.Place, Rooms: in.Rooms, PeopleCount: in.PeopleCount}
+	h := models.Home{FamilyID: familyID, Name: in.Name, Kind: in.Kind, Place: in.Place, Rooms: in.Rooms}
 	err := db.Create(&h).Error
 	return h.ID, err
 }
 
 func updateHome(db *gorm.DB, familyID, homeID uuid.UUID, in homeInput) (bool, error) {
 	res := db.Model(&models.Home{}).Where("family_id = ? AND id = ?", familyID, homeID).Updates(map[string]any{
-		"name": in.Name, "kind": in.Kind, "place": in.Place, "rooms": in.Rooms, "people_count": in.PeopleCount,
+		"name": in.Name, "kind": in.Kind, "place": in.Place, "rooms": in.Rooms,
 	})
 	return res.RowsAffected > 0, res.Error
 }

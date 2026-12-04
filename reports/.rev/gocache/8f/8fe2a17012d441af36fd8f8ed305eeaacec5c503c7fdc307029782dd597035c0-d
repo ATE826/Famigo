@@ -1,9 +1,0 @@
-./avatar.go
-./context.go
-./handler.go
-./invite.go
-./model.go
-./presence.go
-./repository.go
-./service.go
-./service_test.go

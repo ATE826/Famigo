@@ -8,35 +8,35 @@
   font-weight: 700;
 }
 .wrap {position:relative;display:inline-flex;flex:none;vertical-align:middle;}
-.online {position:absolute;right:0;bottom:0;background:var(--primary,#667A55);border:2px solid var(--card,#fff);border-radius:50%;box-sizing:content-box;pointer-events:none;}
+.online {position:absolute;right:0;bottom:0;background:var(--status-online,var(--palette-primary-667a55,#667A55));border:2px solid var(--card,#fff);border-radius:50%;box-sizing:content-box;pointer-events:none;}
 
 .photo {
   object-fit: cover;
 }
 
 .green {
-  background: #667A55;
+  background: var(--palette-primary-667a55,#667A55);
   color: #fff;
 }
 
 .terra {
-  background: #D38A62;
+  background: var(--palette-accent-d38a62,#D38A62);
   color: #20221F;
 }
 
 .mint {
-  background: #E5EBE0;
-  color: #3E4F32;
+  background: var(--secondary-soft,#E5EBE0);
+  color: var(--secondary-text,#3E4F32);
 }
 
 .cream {
-  background: #F5F3EE;
+  background: var(--palette-accent-f5f3ee,#F5F3EE);
   color: #20221F;
   box-shadow: inset 0 0 0 1px rgba(32, 34, 31, 0.14);
 }
 
 .graphite {
   background: #20221F;
-  color: #F5F3EE;
-  box-shadow: inset 0 0 0 1px rgba(245, 243, 238, 0.2);
+  color: var(--palette-accent-f5f3ee,#F5F3EE);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent);
 }

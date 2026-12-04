@@ -1,4 +1,5 @@
 :root {
+  --home-cover: var(--primary);
   --bg: #F5F3EE;
   --text: #20221F;
   --muted: #6A6D66;

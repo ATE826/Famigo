@@ -1,4 +1,5 @@
 const zh = {
+  colorThemes:{"label": "配色主题", "famigo": "Famigo", "ocean": "海洋", "lavender": "薰衣草", "terra": "陶土", "graphite": "石墨"},
   cache: {"confirmTitle":"清除缓存？","confirmText":"仅删除此设备上的消息和媒体。服务器数据保留，打开聊天时将重新下载。","used":"已用：{size}","sizeUnknown":"无法获取缓存大小","title": "聊天缓存", "clear": "清除缓存", "description": "在此设备保存最多100 MB、7天。清除不会删除服务器数据。", "cleared": "缓存已清除，打开聊天时将重新下载。"},
   presence: {"yesterday":"昨天","daysAgo":{"other": "{count}天前"},"online": "在线", "offline": "离线", "lastSeen": "上次在线：{time}"},
   push: {"test":"测试推送","testPending":"测试已排队，请稍等几秒。","testAccepted":"推送服务已接受，请检查设备通知。","testFailed":"推送被拒绝或服务不可用，请稍后重试。","title": "推送通知", "description": "即使关闭标签页，也能在此设备接收服务通知。消息正文和日程名称不会发送到锁屏。", "unsupported": "此浏览器不支持推送，需要 HTTPS 和 Web Push。", "unavailable": "服务器尚未配置推送服务。", "consent": "我同意为服务通知处理我的推送订阅数据。", "terms": "单独同意条款", "device": "在此设备启用", "browserHint": "下方类别设置同样适用于推送。订阅最长90天，退出登录后需重新设置。", "allOff": "关闭所有设备的推送", "ios": "iPhone/iPad 请从主屏幕打开网站（iOS/iPadOS 16.4及以上）。送达取决于浏览器、网络和系统设置。", "permission": "浏览器未允许通知，请检查网站权限。"},

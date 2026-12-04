@@ -12,7 +12,6 @@ import { kinds } from "../../utils/homes";
 import { canManageHomes } from "../../utils/permissions";
 import { countError } from "../../utils/validation";
 import { t } from "../../i18n";
-import styles from "./HomeCreate.module.css";
 
 const NAME_MAX = 20;
 
@@ -28,7 +27,6 @@ function HomeCreate() {
     kind: home?.kind ?? kinds[0].value,
     place: home?.place ?? "",
     rooms: home ? String(home.rooms) : "",
-    people: home ? String(home.people) : "",
   });
   const [errors, setErrors] = useState({});
 
@@ -54,20 +52,12 @@ function HomeCreate() {
     setErrors({ ...errors, [name]: "" });
   }
 
-  function peopleError() {
-    const error = countError(values.people, 0, 30);
-    if (error) return error;
-    const residents = home?.residents.length ?? 0;
-    return Number(values.people) < residents ? t("homeCreate.residentsAlready", { count: residents }) : "";
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     const found = {
       name: values.name.trim() ? "" : t("homeCreate.nameRequired"),
       place: values.place.trim() ? "" : t("homeCreate.placeRequired"),
       rooms: countError(values.rooms, 1, 99),
-      people: peopleError(),
     };
     setErrors(found);
     if (!Object.values(found).every((message) => !message)) return;
@@ -77,7 +67,6 @@ function HomeCreate() {
       kind: values.kind,
       place: values.place.trim(),
       rooms: Number(values.rooms),
-      people: Number(values.people),
     };
 
     try {
@@ -144,38 +133,19 @@ function HomeCreate() {
         hint={errors.place}
       />
 
-      <div className={styles.row}>
-        <div className={styles.col}>
-          <Input
-            id="rooms"
-            name="rooms"
-            label={t("homeCreate.rooms")}
-            type="text"
-            inputMode="numeric"
-            numeric
-            placeholder="0"
-            maxLength={2}
-            value={values.rooms}
-            onChange={handleChange}
-            hint={errors.rooms}
-          />
-        </div>
-        <div className={styles.col}>
-          <Input
-            id="people"
-            name="people"
-            label={t("homeCreate.people")}
-            type="text"
-            inputMode="numeric"
-            numeric
-            placeholder="0"
-            maxLength={2}
-            value={values.people}
-            onChange={handleChange}
-            hint={errors.people}
-          />
-        </div>
-      </div>
+      <Input
+        id="rooms"
+        name="rooms"
+        label={t("homeCreate.rooms")}
+        type="text"
+        inputMode="numeric"
+        numeric
+        placeholder="0"
+        maxLength={2}
+        value={values.rooms}
+        onChange={handleChange}
+        hint={errors.rooms}
+      />
     </FormScreen>
   );
 }

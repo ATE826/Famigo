@@ -46,6 +46,7 @@ function Main() {
     messages,
     unread,
     chatSettings,
+    familyPhoto,
     plan,
     checkIns,
     checkIn,
@@ -350,7 +351,7 @@ function Main() {
                     aria-label={count ? t("main.unreadIn", { name: c.name, count }) : c.name}
                   >
                     <span className={styles.quickAvatar}>
-                      <Avatar userId={c.personal ? c.id : undefined} letter={c.letter} tone={c.tone} photo={c.photo} size={52} />
+                      <Avatar userId={c.personal ? c.id : undefined} letter={c.letter} tone={c.tone} photo={c.personal ? c.photo : familyPhoto} size={52} />
                       {count > 0 && <span className={styles.quickBadge}>{count}</span>}
                     </span>
                     <span className={styles.quickName}>{c.name}</span>

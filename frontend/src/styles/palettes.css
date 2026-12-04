@@ -1,0 +1,137 @@
+/* The four palettes share semantic roles. Each pair of modes has its own inks and surfaces. */
+
+:root[data-palette="ocean"] {
+  --primary: #07577A;
+  --secondary: #137461;
+  --accent: #6CDDD1;
+  --card: #F8FFFF;
+  --bg: #F0F5F8;
+}
+
+:root[data-palette="ocean"][data-theme="dark"] {
+  --primary: #12688D;
+  --secondary: #267B6B;
+  --accent: #58CFC4;
+  --card: #132D36;
+  --bg: #121C23;
+}
+
+:root[data-palette="lavender"] {
+  --primary: #74386C;
+  --secondary: #466A58;
+  --accent: #E9A4BD;
+  --card: #FFF9FD;
+  --bg: #F6F2F8;
+}
+
+:root[data-palette="lavender"][data-theme="dark"] {
+  --primary: #804575;
+  --secondary: #577861;
+  --accent: #F1B6CC;
+  --card: #302333;
+  --bg: #1C1722;
+}
+
+:root[data-palette="terra"] {
+  --primary: #A33E25;
+  --secondary: #546A38;
+  --accent: #F1B84D;
+  --card: #FFF9ED;
+  --bg: #FAF2EB;
+}
+
+:root[data-palette="terra"][data-theme="dark"] {
+  --primary: #AD472E;
+  --secondary: #607445;
+  --accent: #EBAA41;
+  --card: #36251E;
+  --bg: #241A16;
+}
+
+:root[data-palette="graphite"] {
+  --primary: #303336;
+  --secondary: #546349;
+  --accent: #C3E868;
+  --card: #FFFFFF;
+  --bg: #F2F3F5;
+}
+
+:root[data-palette="graphite"][data-theme="dark"] {
+  --primary: #42464A;
+  --secondary: #626E54;
+  --accent: #C9F16B;
+  --card: #27292A;
+  --bg: #181B1F;
+}
+
+:root:is([data-palette="ocean"], [data-palette="lavender"], [data-palette="terra"], [data-palette="graphite"]) {
+  --ink: #202124;
+  --tint: 12%;
+  --presence-green: color-mix(in srgb, var(--secondary) 80%, #00884D);
+  --text: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 72%, var(--card));
+  --primary-dark: color-mix(in srgb, var(--primary) 78%, black);
+  --critical: var(--accent);
+  --on-critical: #191919;
+  --link: var(--primary-text);
+  --chat-bg: var(--bg);
+  --neutral-text: var(--text);
+  --avatar-gray-text: var(--text);
+  --status-online: var(--presence-green);
+  --primary-soft: color-mix(in srgb, var(--primary) var(--tint), var(--card));
+  --primary-text: color-mix(in srgb, var(--primary) 38%, var(--ink));
+  --secondary-soft: color-mix(in srgb, var(--secondary) var(--tint), var(--card));
+  --secondary-text: color-mix(in srgb, var(--secondary) 38%, var(--ink));
+  --accent-soft: color-mix(in srgb, var(--accent) var(--tint), var(--card));
+  --accent-text: color-mix(in srgb, var(--accent) 38%, var(--ink));
+  --border: color-mix(in srgb, var(--ink) 17%, var(--card));
+  --line: color-mix(in srgb, var(--ink) 10%, var(--card));
+  --field-border: color-mix(in srgb, var(--ink) 40%, var(--card));
+  --neutral-soft: color-mix(in srgb, var(--ink) 8%, var(--card));
+  --avatar-gray-bg: color-mix(in srgb, var(--ink) 15%, var(--card));
+  --soft-hover: color-mix(in srgb, var(--primary) 26%, var(--card));
+  --soft-border: color-mix(in srgb, var(--primary) 30%, var(--card));
+  --soft-border-strong: color-mix(in srgb, var(--primary) 45%, var(--card));
+  --unread: color-mix(in srgb, var(--primary) 10%, var(--card));
+  --on-soft: var(--primary-text);
+  --on-soft-muted: var(--primary-text);
+  --accent-text-2: var(--accent-text);
+  --accent-border: var(--accent);
+  --warn-text: var(--accent-text);
+  --warn-soft: var(--accent-soft);
+  --danger-text: var(--accent-text);
+  --danger-soft: var(--accent-soft);
+  --map-land: var(--bg);
+  --map-water: var(--primary-soft);
+  --map-park: var(--secondary-soft);
+  --map-road: var(--card);
+  --map-road-edge: var(--border);
+  --map-block: var(--neutral-soft);
+  --palette-accent-c9764d: color-mix(in srgb, var(--accent) 75%, black);
+  --palette-accent-d38a62: var(--accent);
+  --palette-accent-e6b597: color-mix(in srgb, var(--accent) 75%, white);
+  --palette-accent-f5f3ee: color-mix(in srgb, var(--accent) 8%, white);
+  --palette-primary-3e4f32: var(--on-soft);
+  --palette-primary-4c5e3e: var(--primary-text);
+  --palette-primary-52663f: color-mix(in srgb, var(--primary) 75%, black);
+  --palette-primary-667a55: var(--primary);
+  --palette-primary-778b66: color-mix(in srgb, var(--primary) 75%, white);
+  --palette-primary-7e946d: color-mix(in srgb, var(--primary) 75%, black);
+  --palette-primary-8fa37e: color-mix(in srgb, var(--primary) 75%, white);
+  --palette-primary-b9c7ac: color-mix(in srgb, var(--primary) 75%, white);
+  --palette-primary-c9d4be: color-mix(in srgb, var(--primary) 75%, white);
+  --palette-primary-e5ebe0: var(--primary-soft);
+}
+
+:root:is([data-palette="ocean"], [data-palette="lavender"], [data-palette="terra"], [data-palette="graphite"])[data-theme="dark"] {
+  --ink: #F7F5F3;
+  --tint: 26%;
+  --presence-green: color-mix(in srgb, var(--secondary) 45%, #88E3A2);
+}
+
+:root:is([data-palette="lavender"], [data-palette="terra"], [data-palette="graphite"]) {
+  --home-cover: var(--accent);
+}
+:root[data-palette="ocean"] {
+  --home-cover: color-mix(in srgb, var(--primary) 52%, white);
+}

@@ -38,9 +38,8 @@ type Task struct {
 }
 
 type homeInput struct {
-	Name        string
-	Kind        string
-	Place       *string
-	Rooms       int
-	PeopleCount int
+	Name  string
+	Kind  string
+	Place *string
+	Rooms int
 }

@@ -1,7 +1,0 @@
-./handler.go
-./homes.go
-./model.go
-./plans.go
-./repository.go
-./service.go
-./service_test.go
