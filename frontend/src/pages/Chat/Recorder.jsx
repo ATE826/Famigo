@@ -66,7 +66,10 @@ export default function Recorder({disabled,onSend,onRecordingChange}) {
   try {
    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error(t('chatRich.recordUnsupported'));
    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:mode==='round'?{facingMode:'user',width:{ideal:480},height:{ideal:480},frameRate:{ideal:24,max:30}}:false});
-   if(!alive.current||generation.current!==token||(!keyboard&&!gesture.current?.held)){stream.getTracks().forEach(track=>track.stop());if(alive.current&&generation.current===token)setPhase('idle');return;}
+   if(!alive.current||generation.current!==token){stream.getTracks().forEach(track=>track.stop());return;}
+   // The system dialog can release or cancel the long press. After permission
+   // is granted, keep that recording locked so the user can send or cancel it.
+   if(!keyboard&&!gesture.current?.held)setLocked(true);
    const choices=mode==='round'?['video/webm;codecs=vp8,opus','video/mp4','video/webm']:['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'];
    const mimeType=choices.find(type=>MediaRecorder.isTypeSupported(type));
    if(!mimeType)throw new Error(t('chatRich.recordUnsupported'));
@@ -106,6 +109,7 @@ export default function Recorder({disabled,onSend,onRecordingChange}) {
   return()=>document.removeEventListener('visibilitychange',hidden);
  },[]);
  function down(e) {
+  ignoreClick.current=false;
   if(e.button!==0||phase!=='idle'||disabled)return;
   e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
   gesture.current={y:e.clientY,held:true,started:false,locked:false};
@@ -121,6 +125,14 @@ export default function Recorder({disabled,onSend,onRecordingChange}) {
   const g=gesture.current;if(!g?.held)return;
   g.held=false;
   if(g.started){ignoreClick.current=true;if(!g.locked)finish(true);}
+ }
+ function cancelPointer() {
+  if(phase==='permission'){
+   clearTimeout(hold.current);
+   if(gesture.current)gesture.current.held=false;
+   return;
+  }
+  cancel();
  }
  const active=phase!=='idle';
  const canSend=phase==='recording'||phase==='ready';
@@ -153,7 +165,7 @@ export default function Recorder({disabled,onSend,onRecordingChange}) {
   {phase==='recording'&&!locked&&<div className={styles.lock}><Icon name="lock" size={21}/><Icon name="upload" size={17}/></div>}
   <button type="button" className={styles.trigger} disabled={disabled||phase==='sending'||phase==='stopping'}
    aria-label={t(active?'chats.send':mode==='round'?'chatRich.round':'chatRich.voice')}
-   onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
+   onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancelPointer}
    onContextMenu={e=>e.preventDefault()}
    onClick={e=>{if(ignoreClick.current){ignoreClick.current=false;return;}if(canSend){if(phase==='ready')void upload();else finish(true);}else if(phase==='idle'){if(e.detail===0)void start(true);else setMode(mode==='round'?'voice':'round');}}}>
    <Icon name={active?'send':mode==='round'?'video':'microphone'} size={22} className={active?styles.sendIcon:undefined}/>

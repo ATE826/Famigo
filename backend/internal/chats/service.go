@@ -85,7 +85,7 @@ func (s *Service) OpenDirect(ctx context.Context, familyID, userID, peerID uuid.
 
 // Keep notification creation in the message transaction, including rich uploads.
 // Only chat members other than the sender, with this chat unmuted, are eligible.
-func (s *Service) notifyMessage(tx *gorm.DB, familyID, chatID, senderID uuid.UUID) error {
+func (s *Service) notifyMessage(tx *gorm.DB, familyID, chatID, senderID, messageID uuid.UUID) error {
 	var ids []uuid.UUID
 	if err := tx.Model(&models.ChatMember{}).Where("chat_id=? AND user_id<>? AND muted=false", chatID, senderID).Pluck("user_id", &ids).Error; err != nil {
 		return err
@@ -98,7 +98,7 @@ func (s *Service) notifyMessage(tx *gorm.DB, familyID, chatID, senderID uuid.UUI
 	if chat.Kind == "family" {
 		link = "/chats/family"
 	}
-	return notifications.NewService(tx).NotifyUsers(tx, familyID, ids, notifications.Notification{Type: notifications.TypeChat, Title: "Новое сообщение", Link: link})
+	return notifications.NewService(tx).NotifyUsers(tx, familyID, ids, notifications.Notification{Type: notifications.TypeChat, Title: "Новое сообщение", Link: link, ChatMessageID: &messageID})
 }
 
 func (s *Service) Messages(ctx context.Context, familyID, chatID, userID uuid.UUID, before *time.Time, limit int) ([]Message, error) {
@@ -123,7 +123,7 @@ func (s *Service) Send(ctx context.Context, familyID, chatID, userID uuid.UUID, 
 		if msg, err = insertMessage(tx, s.cipher, chatID, userID, text, details...); err != nil {
 			return err
 		}
-		return s.notifyMessage(tx, familyID, chatID, userID)
+		return s.notifyMessage(tx, familyID, chatID, userID, msg.ID)
 	})
 	if err != nil {
 		return Message{}, err

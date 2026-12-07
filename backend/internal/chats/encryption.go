@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"github.com/ATE826/Famigo/backend/internal/chatpreview"
 	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/ATE826/Famigo/backend/internal/models"
 )
@@ -27,7 +28,7 @@ const undecryptable = "[сообщение не удалось расшифро�
 // Автора в AAD нет намеренно: user_id становится NULL при удалении аккаунта, и сообщение
 // после этого стало бы нечитаемым.
 func messageAAD(chatID, messageID uuid.UUID) string {
-	return "message|" + chatID.String() + "|" + messageID.String()
+	return chatpreview.MessageAAD(chatID, messageID)
 }
 
 // decryptText возвращает открытый текст сообщения из строки базы.

@@ -203,7 +203,7 @@ func (h *Handler) saveRich(c *gin.Context, chatID uuid.UUID, text string, detail
 				return err
 			}
 		}
-		return h.service.notifyMessage(tx, families.FamilyID(c), chatID, auth.UserID(c))
+		return h.service.notifyMessage(tx, families.FamilyID(c), chatID, auth.UserID(c), msg.ID)
 	})
 	if err != nil {
 		httpx.Respond(c, err)

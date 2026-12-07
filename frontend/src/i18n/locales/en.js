@@ -2,7 +2,8 @@ const en = {
   colorThemes:{"label": "Color theme", "famigo": "Famigo", "ocean": "Ocean", "lavender": "Lavender", "terra": "Terracotta", "graphite": "Graphite"},
   cache: {"confirmTitle":"Clear cache?","confirmText":"Messages and media will be removed only from this device. They remain on the server and download when you open a chat.","used":"Used: {size}","sizeUnknown":"Cache size unavailable","title": "Chat cache", "clear": "Clear cache", "description": "Messages and media on this device. Up to 100 MB for 7 days. Clearing does not delete server data.", "cleared": "Cache cleared. Chats will download again when opened."},
   presence: {"yesterday":"yesterday","daysAgo":{"one": "{count} day ago", "other": "{count} days ago"},"online": "online", "offline": "offline", "lastSeen": "Last seen: {time}"},
-  push: {"test":"Test push","testPending":"Test queued. Wait a few seconds.","testAccepted":"Push accepted by the delivery service. Check your device notifications.","testFailed":"Push was rejected or the delivery service is unavailable. Try again later.","title": "Push notifications", "description": "Service notifications on this device, even with the tab closed. Message text and event titles are not sent to the lock screen.", "unsupported": "Push is unavailable in this browser. HTTPS and Web Push support are required.", "unavailable": "Push delivery is not configured on the server yet.", "consent": "I consent to processing my push subscription data for service notifications.", "terms": "Separate consent terms", "device": "Enable on this device", "browserHint": "The categories below also apply to push. Subscriptions last up to 90 days; sign-out requires setup again.", "allOff": "Turn off push on all devices", "ios": "On iPhone/iPad, open the site from the Home Screen (iOS/iPadOS 16.4+). Delivery depends on the browser, network and OS settings.", "permission": "The browser did not allow notifications. Check this site’s browser permissions."},
+  pushChatPreview: {"title":"Message text in push notifications","hint":"A short preview may appear on this device’s lock screen.","unavailable":"Enable push on this device first.","attachment":"Attachment"},
+  push: {"test":"Test push","testPending":"Test queued. Wait a few seconds.","testAccepted":"Push accepted by the delivery service. Check your device notifications.","testFailed":"Push was rejected or the delivery service is unavailable. Try again later.","title": "Push notifications", "description": "Notifications on this device, even with the tab closed.", "unsupported": "Push is unavailable in this browser. HTTPS and Web Push support are required.", "unavailable": "Push delivery is not configured on the server yet.", "consent": "I consent to processing my push subscription data for service notifications.", "terms": "Separate consent terms", "device": "Enable on this device", "browserHint": "The categories below also apply to push. Subscriptions last up to 90 days; sign-out requires setup again.", "allOff": "Turn off push on all devices", "ios": "On iPhone/iPad, open the site from the Home Screen (iOS/iPadOS 16.4+). Delivery depends on the browser, network and OS settings.", "permission": "The browser did not allow notifications. Check this site’s browser permissions."},
   calendarExtra: {"open": "Open event: {title}", "none": "None", "repeat": "Repeat", "daily": "Every day", "weekly": "Every week", "monthly": "Every month", "yearly": "Every year", "biweekly": "Every 2 weeks", "custom": "Custom schedule", "unit": "Period", "interval": "Every N periods", "until": "Until date (optional)", "edit": "Edit event", "details": "Event details", "series": "Editing and deleting affect the entire series.", "author": "Created by", "ends": "Ends", "confirmDelete": "Delete this event and all repetitions?", "reminder30": "30 minutes before", "reminder60": "1 hour before", "reminder120": "2 hours before", "reminder1440": "1 day before", "reminder2880": "2 days before", "reminder10080": "1 week before", "reminderTitle": "Reminder: {title}"},
   homeAccess: {"title":"Home unavailable on your current plan","text":"Your home data is saved. Free includes the first 2 homes added; Premium includes the first 3. Upgrade to restore access."},
   reset: {
@@ -875,6 +876,7 @@ const en = {
     upsell: "{count}-day history with Premium+",
   },
   receipt: {
+    openCamera: "Turn on camera",
     title: "Receipt",
     fromQr: "Fill in from the receipt QR code",
     hint: "Point the camera at the QR code on the receipt",
@@ -937,7 +939,7 @@ const en = {
     recordDevice: "Camera or microphone not found.",
     recordFailed: "Recording failed. Please try again.",
     recording: "Recording message",
-    recordAllow: "Allow access and keep holding the record button",
+    recordAllow: "Allow camera and microphone access for video, or microphone access for voice.",
     recordLocked: "Recording locked. Press send when finished.",
     recordSlide: "Slide up to the lock to record hands-free",
     recordHold: "Click to switch mode. Hold to record.",

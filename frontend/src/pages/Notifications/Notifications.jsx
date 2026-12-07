@@ -92,7 +92,9 @@ function fromApi(item) {
     type: item.type,
     tone: tones[item.type] ?? "gray",
     title: item.title.startsWith("Напоминание: ")?t("calendarExtra.reminderTitle",{title:item.title.slice(13)}):item.title,
-    text: item.title.startsWith("Напоминание: ")&&!Number.isNaN(Date.parse(item.body))?new Date(item.body).toLocaleString(getLocale()):item.body??"",
+    text: item.title.startsWith("Напоминание: ")&&!Number.isNaN(Date.parse(item.body))
+      ? new Date(item.body).toLocaleString(getLocale())
+      : item.body || ({ voice: t("chatRich.voice"), round: t("chatRich.round"), attachment: t("pushChatPreview.attachment") }[item.previewKind] ?? ""),
     time,
     to: item.link?.startsWith("/") ? item.link : "/notifications",
     read: Boolean(item.readAt),

@@ -2,7 +2,8 @@ const es = {
   colorThemes:{"label": "Tema de color", "famigo": "Famigo", "ocean": "Océano", "lavender": "Lavanda", "terra": "Terracota", "graphite": "Grafito"},
   cache: {"confirmTitle":"¿Borrar caché?","confirmText":"Solo se borran mensajes y archivos de este dispositivo. Permanecen en el servidor y se descargarán al abrir un chat.","used":"Usado: {size}","sizeUnknown":"Tamaño no disponible","title": "Caché de chats", "clear": "Borrar caché", "description": "Mensajes y archivos en este dispositivo: hasta 100 MB durante 7 días. No elimina datos del servidor.", "cleared": "Caché borrada. Los chats se descargarán al abrirlos."},
   presence: {"yesterday":"ayer","daysAgo":{"one": "hace {count} día", "other": "hace {count} días"},"online": "en línea", "offline": "sin conexión", "lastSeen": "Última conexión: {time}"},
-  push: {"test":"Probar push","testPending":"Prueba en cola. Espera unos segundos.","testAccepted":"El servicio aceptó el push. Revisa las notificaciones del dispositivo.","testFailed":"Push rechazado o servicio no disponible. Inténtalo más tarde.","title": "Notificaciones push", "description": "Avisos del servicio en este dispositivo, incluso con la pestaña cerrada. No se envían textos de mensajes ni títulos de eventos a la pantalla bloqueada.", "unsupported": "Push no está disponible. Se requiere HTTPS y Web Push.", "unavailable": "La entrega push aún no está configurada en el servidor.", "consent": "Acepto el tratamiento de mis datos de suscripción push para avisos del servicio.", "terms": "Consentimiento independiente", "device": "Activar en este dispositivo", "browserHint": "Las categorías de abajo también se aplican a push. La suscripción dura hasta 90 días; debe reactivarse tras cerrar sesión.", "allOff": "Desactivar push en todos los dispositivos", "ios": "En iPhone/iPad, abre el sitio desde la pantalla de inicio (iOS/iPadOS 16.4+). La entrega depende del navegador, la red y el sistema.", "permission": "El navegador no permite notificaciones. Revisa los permisos del sitio."},
+  pushChatPreview: {"title":"Texto del mensaje en notificaciones push","hint":"Un fragmento puede aparecer en la pantalla de bloqueo de este dispositivo.","unavailable":"Activa primero las notificaciones push en este dispositivo.","attachment":"Archivo adjunto"},
+  push: {"test":"Probar push","testPending":"Prueba en cola. Espera unos segundos.","testAccepted":"El servicio aceptó el push. Revisa las notificaciones del dispositivo.","testFailed":"Push rechazado o servicio no disponible. Inténtalo más tarde.","title": "Notificaciones push", "description": "Notificaciones en este dispositivo, incluso con la pestaña cerrada.", "unsupported": "Push no está disponible. Se requiere HTTPS y Web Push.", "unavailable": "La entrega push aún no está configurada en el servidor.", "consent": "Acepto el tratamiento de mis datos de suscripción push para avisos del servicio.", "terms": "Consentimiento independiente", "device": "Activar en este dispositivo", "browserHint": "Las categorías de abajo también se aplican a push. La suscripción dura hasta 90 días; debe reactivarse tras cerrar sesión.", "allOff": "Desactivar push en todos los dispositivos", "ios": "En iPhone/iPad, abre el sitio desde la pantalla de inicio (iOS/iPadOS 16.4+). La entrega depende del navegador, la red y el sistema.", "permission": "El navegador no permite notificaciones. Revisa los permisos del sitio."},
   calendarExtra: {"open": "Abrir evento: {title}", "none": "Ninguno", "repeat": "Repetir", "daily": "Cada día", "weekly": "Cada semana", "monthly": "Cada mes", "yearly": "Cada año", "biweekly": "Cada 2 semanas", "custom": "Horario personalizado", "unit": "Período", "interval": "Cada N períodos", "until": "Hasta la fecha (opcional)", "edit": "Editar evento", "details": "Detalles del evento", "series": "Los cambios y la eliminación afectan a toda la serie.", "author": "Creado por", "ends": "Finaliza", "confirmDelete": "¿Eliminar el evento y todas sus repeticiones?", "reminder30": "30 minutos antes", "reminder60": "1 hora antes", "reminder120": "2 horas antes", "reminder1440": "1 día antes", "reminder2880": "2 días antes", "reminder10080": "1 semana antes", "reminderTitle": "Recordatorio: {title}"},
   homeAccess: {"title":"Vivienda no disponible con el plan actual","text":"Los datos están guardados. Free permite acceder a las primeras 2 viviendas añadidas y Premium a las primeras 3. Mejora el plan para recuperar el acceso."},
   reset: {
@@ -875,6 +876,7 @@ const es = {
     upsell: "Historial de {count} días con Premium+",
   },
   receipt: {
+    openCamera: "Activar cámara",
     title: "Recibo",
     fromQr: "Rellenar con el QR del recibo",
     hint: "Apunta la cámara al código QR del recibo",
@@ -937,7 +939,7 @@ const es = {
     recordDevice: "No se encuentra cámara o micrófono.",
     recordFailed: "Error de grabación. Inténtalo de nuevo.",
     recording: "Grabando mensaje",
-    recordAllow: "Permite el acceso y mantén pulsado el botón",
+    recordAllow: "Permite el acceso a la cámara y al micrófono para vídeo, o solo al micrófono para voz.",
     recordLocked: "Grabación bloqueada. Pulsa enviar al terminar.",
     recordSlide: "Desliza hacia el candado para grabar sin mantener pulsado",
     recordHold: "Clic para cambiar. Mantén pulsado para grabar.",

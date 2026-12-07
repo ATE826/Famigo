@@ -316,15 +316,16 @@ func (Message) TableName() string { return "messages" }
 // --- Уведомления (0008_create_notifications.sql) ---
 
 type Notification struct {
-	ID        uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
-	UserID    uuid.UUID
-	FamilyID  *uuid.UUID
-	Type      string
-	Title     string
-	Body      *string
-	Link      *string
-	ReadAt    *time.Time
-	CreatedAt time.Time `gorm:"default:now();autoCreateTime:false"`
+	ChatMessageID *uuid.UUID
+	ID            uuid.UUID `gorm:"primaryKey;default:gen_random_uuid()"`
+	UserID        uuid.UUID
+	FamilyID      *uuid.UUID
+	Type          string
+	Title         string
+	Body          *string
+	Link          *string
+	ReadAt        *time.Time
+	CreatedAt     time.Time `gorm:"default:now();autoCreateTime:false"`
 }
 
 func (Notification) TableName() string { return "notifications" }

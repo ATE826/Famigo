@@ -47,7 +47,7 @@ func registerRoutes(r *gin.Engine, cfg config.Config, db *gorm.DB, log *slog.Log
 	}
 
 	tokens := auth.NewTokenManager(cfg.JWTSecret, cfg.AccessTokenTTL)
-	notifyService := notifications.NewService(db)
+	notifyService := notifications.NewServiceWithChatPreviews(db, messageCipher)
 	authService := auth.NewService(db, tokens, cfg.RefreshTokenTTL, cfg.LegalVersion)
 	if sender := mail.New(cfg.Mail); sender != nil {
 		authService.SetEmailSender(sender, cfg.JWTSecret)

@@ -1,6 +1,6 @@
 import {withHiddenMedia} from "../utils/chatMessage";
 import { cached, cachePut, cacheEpoch, setCacheUser, clearChatCache, retainFamilyCache, invalidateChatMedia } from "../utils/chatCache";
-import {identity as pushIdentity,clearLocalPush} from "../utils/webPush";
+import { identity as pushIdentity, clearLocalPush, refreshPush } from "../utils/webPush";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { unitStep } from "../pages/Fridge/products";
 import { DataContext } from "./DataContext";
@@ -335,10 +335,11 @@ export default function DataProvider({ children }) {
     setStatus("ready");
   }
 
-  function resetSession() {
+  function resetSession(disconnectPush = false) {
     setCacheUser(null);
     void clearChatCache(false);
-    void clearLocalPush().catch(()=>{});
+    const resetPush = disconnectPush ? clearLocalPush(meRef.current) : pushIdentity(null);
+    void resetPush.catch(() => {});
     setAccessToken(null);
     socketRef.current?.close();
     socketRef.current = null;
@@ -379,6 +380,20 @@ export default function DataProvider({ children }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- только при первом запуске
   }, []);
+
+  useEffect(() => {
+    if (!currentUserId) return;
+    const recover = () => {
+      if (!document.hidden) void refreshPush(currentUserId, getLang()).catch(() => {});
+    };
+    recover();
+    window.addEventListener("focus", recover);
+    document.addEventListener("visibilitychange", recover);
+    return () => {
+      window.removeEventListener("focus", recover);
+      document.removeEventListener("visibilitychange", recover);
+    };
+  }, [currentUserId]);
 
   // ---------- Вход и аккаунт ----------
 
@@ -428,17 +443,17 @@ export default function DataProvider({ children }) {
 
   async function logout() {
     await api("/auth/logout", { method: "POST" }).catch(() => {});
-    resetSession();
+    resetSession(true);
   }
 
   async function logoutAll() {
     await api("/auth/logout-all", { method: "POST" });
-    resetSession();
+    resetSession(true);
   }
 
   async function deleteAccount(password) {
     await api("/me", { method: "DELETE", body: { password } });
-    resetSession();
+    resetSession(true);
   }
 
   async function changePassword(currentPassword, newPassword) {

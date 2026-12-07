@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/ATE826/Famigo/backend/internal/auth"
+	"github.com/ATE826/Famigo/backend/internal/chatpreview"
 	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/ATE826/Famigo/backend/internal/httpx"
 	"github.com/ATE826/Famigo/backend/internal/models"
@@ -57,6 +58,7 @@ func (cfg Config) Validate() error {
 }
 
 type Subscription struct {
+	PreviewChat                                                    bool
 	ID, UserID, SessionID                                          uuid.UUID
 	EndpointHash, Endpoint, P256dh, Auth, Language, ConsentVersion string
 	ConsentAt, CreatedAt                                           time.Time
@@ -121,6 +123,7 @@ func (s *Service) RegisterRoutes(group *gin.RouterGroup) {
 	group.POST("/push/subscriptions", s.subscribe)
 	group.DELETE("/push/subscriptions", s.unsubscribe)
 	group.GET("/push/subscriptions/:hash", s.status)
+	group.PATCH("/push/subscriptions/:hash", s.setChatPreview)
 	group.POST("/push/test", s.testPush)
 	group.GET("/push/test/:id", s.testStatus)
 }
@@ -173,12 +176,43 @@ func (s *Service) testStatus(c *gin.Context) {
 	httpx.OK(c, gin.H{"status": status})
 }
 func (s *Service) status(c *gin.Context) {
-	var n int64
-	if err := s.db.Model(&Subscription{}).Where("user_id=? AND session_id=? AND endpoint_hash=? AND consent_at>?", auth.UserID(c), auth.SessionID(c), c.Param("hash"), time.Now().Add(-90*24*time.Hour)).Count(&n).Error; err != nil {
+	var row Subscription
+	err := s.currentSubscription(c).Select("preview_chat").Take(&row).Error
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		httpx.Respond(c, err)
 		return
 	}
-	httpx.OK(c, gin.H{"enabled": n > 0})
+	httpx.OK(c, gin.H{"enabled": err == nil, "previewChat": row.PreviewChat})
+}
+
+func (s *Service) currentSubscription(c *gin.Context) *gorm.DB {
+	return s.db.WithContext(c.Request.Context()).Model(&Subscription{}).
+		Where("user_id=? AND session_id=? AND endpoint_hash=? AND consent_at>? AND consent_version=?",
+			auth.UserID(c), auth.SessionID(c), c.Param("hash"), time.Now().Add(-90*24*time.Hour), ConsentVersion)
+}
+
+func (s *Service) setChatPreview(c *gin.Context) {
+	var request struct {
+		Enabled *bool `json:"enabled"`
+	}
+	if err := httpx.DecodeJSON(c, &request); err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	if request.Enabled == nil {
+		httpx.Respond(c, httpx.BadRequest("invalid_push_preview", "Missing preview setting"))
+		return
+	}
+	result := s.currentSubscription(c).Update("preview_chat", *request.Enabled)
+	if result.Error != nil {
+		httpx.Respond(c, result.Error)
+		return
+	}
+	if result.RowsAffected == 0 {
+		httpx.Respond(c, httpx.NotFound("Push subscription not found"))
+		return
+	}
+	httpx.NoContent(c)
 }
 func (s *Service) subscribe(c *gin.Context) {
 	if !s.cfg.Enabled {
@@ -192,6 +226,7 @@ func (s *Service) subscribe(c *gin.Context) {
 		Language       string       `json:"language"`
 		Consent        bool         `json:"consent"`
 		ConsentVersion string       `json:"consentVersion"`
+		PreviousHash   string       `json:"previousHash"`
 	}
 	if err := httpx.DecodeJSON(c, &request); err != nil {
 		httpx.Respond(c, err)
@@ -202,7 +237,8 @@ func (s *Service) subscribe(c *gin.Context) {
 		_, e = ecdh.P256().NewPublicKey(key)
 	}
 	secret, e2 := base64.RawURLEncoding.DecodeString(request.Keys.Auth)
-	if !AllowedEndpoint(request.Endpoint) || e != nil || e2 != nil || len(secret) != 16 || !request.Consent || request.ConsentVersion != ConsentVersion {
+	if !AllowedEndpoint(request.Endpoint) || e != nil || e2 != nil || len(secret) != 16 ||
+		(request.PreviousHash == "" && (!request.Consent || request.ConsentVersion != ConsentVersion)) {
 		httpx.Respond(c, httpx.BadRequest("invalid_push_subscription", "Invalid subscription or consent"))
 		return
 	}
@@ -218,6 +254,25 @@ func (s *Service) subscribe(c *gin.Context) {
 			return err
 		}
 		var old Subscription
+		if request.PreviousHash != "" {
+			// A browser may replace its subscription. Carry over only this session's
+			// current, unexpired consent and leave the original consent date intact.
+			err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+				Where("endpoint_hash=? AND user_id=? AND session_id=? AND consent_version=? AND consent_at>?",
+					request.PreviousHash, row.UserID, row.SessionID, ConsentVersion, row.ConsentAt.Add(-90*24*time.Hour)).
+				Take(&old).Error
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return httpx.BadRequest("push_consent_required", "Enable push on this device again")
+			}
+			if err != nil {
+				return err
+			}
+			row.ID, row.ConsentAt, row.CreatedAt = old.ID, old.ConsentAt, old.CreatedAt
+			if err := s.seal(&row, true); err != nil {
+				return err
+			}
+			return tx.Model(&old).Select("endpoint_hash", "endpoint", "p256dh", "auth", "language").Updates(&row).Error
+		}
 		err := tx.Where("endpoint_hash=?", row.EndpointHash).Take(&old).Error
 		if err == nil {
 			if old.UserID != row.UserID {
@@ -308,11 +363,14 @@ func (s *Service) ProcessOne(ctx context.Context) (bool, error) {
 			return tx.Delete(&sub).Error
 		}
 		var n struct {
-			UserID    uuid.UUID
-			Type      string
-			Link      *string
-			CreatedAt time.Time
-			ReadAt    *time.Time
+			ChatMessageID *uuid.UUID
+			UserID        uuid.UUID
+			Type          string
+			Title         string
+			FamilyID      *uuid.UUID
+			Link          *string
+			CreatedAt     time.Time
+			ReadAt        *time.Time
 		}
 		if err = tx.Table("notifications").Where("id=?", job.NotificationID).Take(&n).Error; err != nil {
 			return err
@@ -334,15 +392,27 @@ func (s *Service) ProcessOne(ctx context.Context) (bool, error) {
 		if !AllowedEndpoint(sub.Endpoint) {
 			return tx.Delete(&sub).Error
 		}
-		text, ok := notices[sub.Language]
-		if !ok {
-			text = notices["en"]
+		title, body := pushText(sub.Language, n.Type, n.Title, n.FamilyID == nil)
+		if sub.PreviewChat && n.Type == "chat" && n.ChatMessageID != nil {
+			previews, err := chatpreview.Load(tx, s.cipher, n.UserID, []uuid.UUID{*n.ChatMessageID}, true)
+			if err != nil {
+				return err
+			}
+			preview, ok := previews[*n.ChatMessageID]
+			if !ok {
+				return finish()
+			}
+			if preview.Text != "" {
+				body = preview.Text
+			} else if label := attachmentTitle(sub.Language, preview.Kind); label != "" {
+				body = label
+			}
 		}
 		link := "/notifications"
 		if n.Link != nil && strings.HasPrefix(*n.Link, "/") && !strings.HasPrefix(*n.Link, "//") {
 			link = *n.Link
 		}
-		payload, _ := json.Marshal(map[string]string{"title": text[0], "body": text[1], "url": link, "tag": job.NotificationID.String(), "userId": sub.UserID.String()})
+		payload, _ := json.Marshal(map[string]string{"title": title, "body": body, "url": link, "tag": job.NotificationID.String(), "userId": sub.UserID.String()})
 		// webpush-go prepends mailto: itself. Passing the configured URI directly
 		// produces mailto:mailto:..., rejected by real push providers.
 		response, sendErr := webpush.SendNotificationWithContext(ctx, payload, &webpush.Subscription{Endpoint: sub.Endpoint, Keys: webpush.Keys{Auth: sub.Auth, P256dh: sub.P256dh}}, &webpush.Options{HTTPClient: s.client, Subscriber: strings.TrimPrefix(s.cfg.Subject, "mailto:"), VAPIDPublicKey: s.cfg.PublicKey, VAPIDPrivateKey: s.cfg.PrivateKey, TTL: 3600})

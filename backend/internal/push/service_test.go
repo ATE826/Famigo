@@ -133,6 +133,11 @@ func TestPushIntegration(t *testing.T) {
 	call("POST", "/push/subscriptions", token, body, 400)
 	body["consentVersion"] = ConsentVersion
 	call("POST", "/push/subscriptions", token, body, 201)
+	call("PATCH", "/push/subscriptions/"+Hash(endpoint), otherToken, map[string]bool{"enabled": true}, 404)
+	call("PATCH", "/push/subscriptions/"+Hash(endpoint), token, map[string]bool{"enabled": true}, 204)
+	if !strings.Contains(call("GET", "/push/subscriptions/"+Hash(endpoint), token, nil, 200).Body.String(), `"previewChat":true`) {
+		t.Fatal("chat preview preference not saved")
+	}
 	call("POST", "/push/subscriptions", otherToken, body, 403)
 	call("DELETE", "/push/subscriptions", otherToken, map[string]any{"all": true}, 204)
 	if !strings.Contains(call("GET", "/push/subscriptions/"+Hash(endpoint), token, nil, 200).Body.String(), "true") {
@@ -153,6 +158,25 @@ func TestPushIntegration(t *testing.T) {
 	copy = stored
 	if err := s.seal(&copy, false); err != nil || copy.Endpoint != endpoint {
 		t.Fatal("failed decryption")
+	}
+
+	previousEndpoint := endpoint
+	endpoint = "https://fcm.googleapis.com/fcm/send/" + uuid.NewString()
+	recovery := map[string]any{"endpoint": endpoint, "keys": body["keys"], "language": "ru", "previousHash": Hash(previousEndpoint)}
+	call("POST", "/push/subscriptions", token, recovery, 201)
+	body["endpoint"] = endpoint
+	var renewed Subscription
+	if err := db.Where("endpoint_hash=?", Hash(endpoint)).Take(&renewed).Error; err != nil {
+		t.Fatal(err)
+	}
+	if renewed.ID != stored.ID || !renewed.ConsentAt.Equal(stored.ConsentAt) || !renewed.PreviewChat {
+		t.Fatal("renewing an endpoint should preserve the subscription and original consent")
+	}
+	if err := s.seal(&renewed, false); err != nil || renewed.Endpoint != endpoint {
+		t.Fatal("failed to decrypt renewed endpoint")
+	}
+	if !strings.Contains(call("GET", "/push/subscriptions/"+Hash(previousEndpoint), token, nil, 200).Body.String(), "false") {
+		t.Fatal("old endpoint still active after renewal")
 	}
 
 	notify := func() models.Notification {
@@ -269,6 +293,8 @@ func TestPushIntegration(t *testing.T) {
 		t.Fatal("retry sent too early")
 	}
 	call("DELETE", "/push/subscriptions", token, map[string]any{"hash": Hash(endpoint)}, 204)
+	recovery["previousHash"] = Hash(endpoint)
+	call("POST", "/push/subscriptions", token, recovery, 400)
 	db.Model(&Delivery{}).Where("subscription_id=?", stored.ID).Count(&count)
 	if count != 0 {
 		t.Fatal("pending deliveries retained after opt-out")

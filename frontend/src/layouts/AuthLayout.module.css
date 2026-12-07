@@ -107,7 +107,7 @@
   font-family: "Pacifico", cursive;
   font-size: 300px;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.12);
+  color: var(--auth-panel-watermark, rgba(255, 255, 255, 0.12));
 }
 
 .brand {
@@ -126,7 +126,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
-  background-color: var(--palette-accent-f5f3ee,#F5F3EE);
+  background-color: var(--auth-panel-logo-bg, var(--palette-accent-f5f3ee, #F5F3EE));
   color: var(--palette-primary-667a55,#667A55);
   font-family: "Pacifico", cursive;
   font-size: 24px;
@@ -139,7 +139,7 @@
   font-family: "Golos Text", sans-serif;
   font-weight: 800;
   font-size: 22px;
-  color: var(--palette-accent-f5f3ee,#F5F3EE);
+  color: var(--auth-panel-text, var(--palette-accent-f5f3ee, #F5F3EE));
   transition: color var(--duration) var(--ease);
 }
 
@@ -152,13 +152,19 @@
   font-size: 24px;
   line-height: 1.15;
   letter-spacing: -0.01em;
-  color: var(--palette-accent-f5f3ee,#F5F3EE);
+  color: var(--auth-panel-text, var(--palette-accent-f5f3ee, #F5F3EE));
   transition:
     opacity calc(var(--duration) / 2) ease,
     color var(--duration) var(--ease);
 }
 
 @media (min-width: 1024px) {
+  .shell[data-mode="register"] .panel {
+    --auth-panel-text: var(--on-critical);
+    --auth-panel-logo-bg: var(--on-critical);
+    --auth-panel-watermark: color-mix(in srgb, var(--on-critical) 7%, transparent);
+  }
+
   .shell[data-mode="register"] .panel::after {
     opacity: 1;
   }

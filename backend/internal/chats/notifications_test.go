@@ -1,14 +1,18 @@
 package chats
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"log/slog"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/ATE826/Famigo/backend/internal/database"
+	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/ATE826/Famigo/backend/internal/models"
+	"github.com/ATE826/Famigo/backend/internal/notifications"
 	"github.com/google/uuid"
 )
 
@@ -50,11 +54,28 @@ func TestMessageNotificationRecipients(t *testing.T) {
 	settings := models.DefaultSettings(users[3].ID)
 	settings.NotifyChat = false
 	must(tx.Create(&settings).Error)
+	cipher, err := fieldcrypt.New([]fieldcrypt.Key{{ID: 1, Secret: bytes.Repeat([]byte{7}, 32)}})
+	must(err)
 	svc := &Service{}
-	must(svc.notifyMessage(tx, family.ID, chat.ID, users[0].ID))
+	message, err := insertMessage(tx, cipher, chat.ID, users[0].ID, strings.Repeat("я", 150))
+	must(err)
+	must(svc.notifyMessage(tx, family.ID, chat.ID, users[0].ID, message.ID))
 	var rows []models.Notification
 	must(tx.Where("family_id=?", family.ID).Find(&rows).Error)
-	if len(rows) != 1 || rows[0].UserID != users[1].ID || rows[0].Link == nil || *rows[0].Link != "/chats/family" {
+	if len(rows) != 1 || rows[0].UserID != users[1].ID || rows[0].Link == nil || *rows[0].Link != "/chats/family" ||
+		rows[0].ChatMessageID == nil || *rows[0].ChatMessageID != message.ID || rows[0].Body != nil {
 		t.Fatalf("wrong notification recipients or link: %+v", rows)
+	}
+	service := notifications.NewServiceWithChatPreviews(tx, cipher)
+	items, err := service.List(context.Background(), users[1].ID, nil, 10)
+	must(err)
+	if len(items) != 1 || items[0].Body == nil || *items[0].Body != strings.Repeat("я", 119)+"…" {
+		t.Fatal("notification did not include a shortened message preview")
+	}
+	must(tx.Exec("INSERT INTO hidden_chat_messages (user_id,message_id) VALUES (?,?)", users[1].ID, message.ID).Error)
+	items, err = service.List(context.Background(), users[1].ID, nil, 10)
+	must(err)
+	if len(items) != 1 || items[0].Body != nil {
+		t.Fatal("notification exposed hidden message text")
 	}
 }

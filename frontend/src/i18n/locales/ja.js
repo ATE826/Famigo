@@ -2,7 +2,8 @@ const ja = {
   colorThemes:{"label": "カラーテーマ", "famigo": "Famigo", "ocean": "オーシャン", "lavender": "ラベンダー", "terra": "テラコッタ", "graphite": "グラファイト"},
   cache: {"confirmTitle":"キャッシュを消去しますか？","confirmText":"この端末のメッセージとメディアのみ消去します。サーバーに残り、チャットを開くと再取得します。","used":"使用容量: {size}","sizeUnknown":"容量を取得できません","title": "チャットキャッシュ", "clear": "キャッシュを消去", "description": "この端末に最大100 MB、7日間保存します。サーバーのデータは削除されません。", "cleared": "消去しました。チャットを開くと再取得します。"},
   presence: {"yesterday":"昨日","daysAgo":{"other": "{count}日前"},"online": "オンライン", "offline": "オフライン", "lastSeen": "最終アクセス: {time}"},
-  push: {"test":"プッシュをテスト","testPending":"テストを予約しました。数秒お待ちください。","testAccepted":"配信サービスが受理しました。端末の通知を確認してください。","testFailed":"プッシュが拒否されたか、配信サービスに接続できません。後でもう一度お試しください。","title": "プッシュ通知", "description": "タブを閉じていても、この端末にサービス通知が届きます。メッセージ本文や予定名はロック画面に送信されません。", "unsupported": "このブラウザーでは利用できません。HTTPSとWeb Pushが必要です。", "unavailable": "サーバーでプッシュ通知がまだ設定されていません。", "consent": "サービス通知のためのプッシュ購読データの処理に同意します。", "terms": "個別の同意条件", "device": "この端末で有効にする", "browserHint": "下のカテゴリ設定も適用されます。購読は最長90日間で、ログアウト後は再設定が必要です。", "allOff": "すべての端末で無効にする", "ios": "iPhone/iPadではホーム画面から開いてください（iOS/iPadOS 16.4以降）。配信はブラウザー、通信環境、OS設定に依存します。", "permission": "通知が許可されませんでした。ブラウザーのサイト権限を確認してください。"},
+  pushChatPreview: {"title":"プッシュ通知にメッセージ本文を表示","hint":"この端末のロック画面に本文の一部が表示されることがあります。","unavailable":"まずこの端末でプッシュ通知を有効にしてください。","attachment":"添付ファイル"},
+  push: {"test":"プッシュをテスト","testPending":"テストを予約しました。数秒お待ちください。","testAccepted":"配信サービスが受理しました。端末の通知を確認してください。","testFailed":"プッシュが拒否されたか、配信サービスに接続できません。後でもう一度お試しください。","title": "プッシュ通知", "description": "タブを閉じていても、この端末に通知が届きます。", "unsupported": "このブラウザーでは利用できません。HTTPSとWeb Pushが必要です。", "unavailable": "サーバーでプッシュ通知がまだ設定されていません。", "consent": "サービス通知のためのプッシュ購読データの処理に同意します。", "terms": "個別の同意条件", "device": "この端末で有効にする", "browserHint": "下のカテゴリ設定も適用されます。購読は最長90日間で、ログアウト後は再設定が必要です。", "allOff": "すべての端末で無効にする", "ios": "iPhone/iPadではホーム画面から開いてください（iOS/iPadOS 16.4以降）。配信はブラウザー、通信環境、OS設定に依存します。", "permission": "通知が許可されませんでした。ブラウザーのサイト権限を確認してください。"},
   calendarExtra: {"open": "予定を開く: {title}", "none": "なし", "repeat": "繰り返し", "daily": "毎日", "weekly": "毎週", "monthly": "毎月", "yearly": "毎年", "biweekly": "2週間ごと", "custom": "カスタム", "unit": "単位", "interval": "繰り返す間隔", "until": "終了日（任意）", "edit": "予定を編集", "details": "予定の詳細", "series": "編集と削除はすべての繰り返しに適用されます。", "author": "作成者", "ends": "終了", "confirmDelete": "予定とすべての繰り返しを削除しますか？", "reminder30": "30分前", "reminder60": "1時間前", "reminder120": "2時間前", "reminder1440": "1日前", "reminder2880": "2日前", "reminder10080": "1週間前", "reminderTitle": "リマインダー: {title}"},
   homeAccess: {"title":"現在のプランでは利用できない住居です","text":"データは保存されています。Free では最初に追加した2件、Premium では最初の3件が利用できます。アップグレードするとアクセスが復元されます。"},
   reset: {
@@ -872,6 +873,7 @@ const ja = {
     upsell: "Premium+なら{count}日分の履歴",
   },
   receipt: {
+    openCamera: "カメラをオンにする",
     title: "レシート",
     fromQr: "レシートのQRコードから入力",
     hint: "レシートのQRコードにカメラを向けてください",
@@ -934,7 +936,7 @@ const ja = {
     recordDevice: "カメラまたはマイクが見つかりません。",
     recordFailed: "録音に失敗しました。再試行してください。",
     recording: "メッセージを録音中",
-    recordAllow: "アクセスを許可してボタンを押し続けてください",
+    recordAllow: "動画にはカメラとマイク、音声にはマイクへのアクセスを許可してください。",
     recordLocked: "録音を固定しました。終了時に送信してください。",
     recordSlide: "上のロックへスライドすると手を離せます",
     recordHold: "クリックで切り替え、長押しで録音",
