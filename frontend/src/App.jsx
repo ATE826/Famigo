@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 
 import DataProvider from "./store/DataProvider.jsx";
 import ThemeProvider from "./store/ThemeProvider.jsx";
+import SiteAppearanceProvider from "./store/SiteAppearanceProvider.jsx";
 import LanguageProvider from "./i18n/LanguageProvider.jsx";
 import LegalProvider from "./components/LegalModal/LegalProvider.jsx";
 
@@ -10,6 +11,7 @@ import AppLayout from "./layouts/AppLayout.jsx";
 
 import AuthLayout from "./layouts/AuthLayout.jsx";
 import StandaloneLayout from "./layouts/StandaloneLayout.jsx";
+import Admin from "./pages/Admin/Admin.jsx";
 import Verify from "./pages/Verify/Verify.jsx";
 import PasswordReset from "./pages/PasswordReset/PasswordReset.jsx";
 import FamilyCreate from "./pages/FamilyCreate/FamilyCreate.jsx";
@@ -53,6 +55,7 @@ import ProfileCheckin from "./pages/ProfileCheckin/ProfileCheckin.jsx";
 import Recipes from "./pages/Recipes/Recipes.jsx";
 import ReceiptScan from "./pages/ReceiptScan/ReceiptScan.jsx";
 import EasterEggs from "./components/EasterEggs/EasterEggs";
+import NewYear from "./components/NewYear/NewYear";
 
 function App() {
   return (
@@ -62,12 +65,15 @@ function App() {
           <LegalProvider>
             <BrowserRouter basename={import.meta.env.BASE_URL}>
               <EasterEggs>
+              <SiteAppearanceProvider>
+              <NewYear />
               <Routes>
                 <Route element={<AuthLayout />}>
                   <Route path="/" element={null} />
                   <Route path="/register" element={null} />
                 </Route>
                 <Route element={<StandaloneLayout />}>
+                  <Route path="/admin" element={<Admin />} />
                   <Route path="/verify" element={<Verify />} />
                   <Route path="/password-reset" element={<PasswordReset />} />
                   <Route path="/family-create" element={<FamilyCreate />} />
@@ -118,6 +124,7 @@ function App() {
                   <Route path="/notifications" element={<Notifications />} />
                 </Route>
               </Routes>
+              </SiteAppearanceProvider>
               </EasterEggs>
             </BrowserRouter>
           </LegalProvider>

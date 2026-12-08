@@ -54,6 +54,18 @@ func UserID(c *gin.Context) uuid.UUID {
 	return userID
 }
 
+// RequireSiteOwner runs after RequireAuth. Family roles grant no site access.
+func RequireSiteOwner(ownerID uuid.UUID) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		if ownerID == uuid.Nil || UserID(c) != ownerID {
+			httpx.Respond(c, httpx.NotFound("Страница не найдена"))
+			return
+		}
+		c.Next()
+	}
+}
+
 // SessionID — номер сессии входа из проверенного токена.
 func SessionID(c *gin.Context) uuid.UUID {
 	id, _ := c.Get(sessionIDKey)

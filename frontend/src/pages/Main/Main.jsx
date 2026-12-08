@@ -2,6 +2,7 @@ import {useState} from "react";
 import QuickTask from "./QuickTask";
 import { Link } from "react-router-dom";
 import Avatar from "../../components/Avatar/Avatar";
+import HolidayHat from "../../components/NewYear/HolidayHat";
 import Card from "../../components/Card/Card";
 import Icon from "../../components/Icon/Icon";
 import SosButton from "../../components/SosButton/SosButton";
@@ -80,7 +81,7 @@ function Main() {
     <main className={styles.page}>
       <header className={styles.header}>
         <button type="button" className={styles.brand} onClick={tapLogo} aria-label="Famigo">
-          <span className={styles.logo}>F</span>
+          <span className={styles.logo}>F<HolidayHat /></span>
           <span className={styles.brandName}>Famigo</span>
         </button>
         <div className={styles.actions}>

@@ -1,0 +1,24 @@
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.title {
+  display: block;
+  font-weight: 650;
+}
+
+.description {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.error {
+  margin: 14px 0 0;
+  color: var(--danger-text);
+}

@@ -78,8 +78,10 @@ const tones = { budget: "green", calendar: "terra", fridge: "terra", chat: "gray
 // Уведомление с сервера → карточка ленты.
 function fromApi(item) {
   const created = new Date(item.createdAt);
+  const today = new Date();
   const key = dateKey(created);
-  const day = key === dateKey(TODAY) ? "today" : key === dateKey(addDays(TODAY, -1)) ? "yesterday" : "earlier";
+  const day = key === dateKey(today) ? "today" : key === dateKey(addDays(today, -1)) ? "yesterday" : "earlier";
+  const isNewYear = item.type === "family" && !item.familyId && item.title === "С Новым годом!";
   const time =
     day === "earlier"
       ? created.toLocaleDateString(getLocale(), { day: "numeric", month: "short" })
@@ -87,12 +89,15 @@ function fromApi(item) {
   return {
     id: item.id,
     fromServer: true,
+    isNewYear,
     isRelease:item.title==="Famigo"&&item.type==="family"&&!item.familyId,
     day,
     type: item.type,
     tone: tones[item.type] ?? "gray",
-    title: item.title.startsWith("Напоминание: ")?t("calendarExtra.reminderTitle",{title:item.title.slice(13)}):item.title,
-    text: item.title.startsWith("Напоминание: ")&&!Number.isNaN(Date.parse(item.body))
+    title: isNewYear ? t("siteAdmin.greetingTitle") :
+      item.title.startsWith("Напоминание: ") ? t("calendarExtra.reminderTitle",{title:item.title.slice(13)}) : item.title,
+    text: isNewYear ? t("siteAdmin.greetingBody") :
+      item.title.startsWith("Напоминание: ")&&!Number.isNaN(Date.parse(item.body))
       ? new Date(item.body).toLocaleString(getLocale())
       : item.body || ({ voice: t("chatRich.voice"), round: t("chatRich.round"), attachment: t("pushChatPreview.attachment") }[item.previewKind] ?? ""),
     time,
@@ -137,7 +142,7 @@ function Notifications() {
   }, [loadNotifications, showError]);
   const [filter, setFilter] = useState("all");
 
-  const enabled = items.filter((item) => notificationSettings[item.type] !== false);
+  const enabled = items.filter((item) => item.isNewYear || notificationSettings[item.type] !== false);
   const unreadCount = enabled.filter((item) => !item.read).length;
   const visible = enabled.filter((item) => filter === "all" || item.type === filter);
 

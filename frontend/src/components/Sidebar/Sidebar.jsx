@@ -3,6 +3,7 @@ import { useData } from "../../store/DataContext";
 import styles from "./Sidebar.module.css";
 import { t } from "../../i18n";
 import { useEasterEggs } from "../EasterEggs/EasterEggContext";
+import HolidayHat from "../NewYear/HolidayHat";
 
 const items = [
   { to: "/main", label: "main", match: ["/main"], d: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
@@ -60,7 +61,7 @@ export default function Sidebar() {
   return (
     <nav className={styles.sidebar} aria-label={t("nav.mainMenu")}>
       <Link to="/main" className={styles.brand} onClick={tapLogo} aria-label="Famigo">
-        <span className={styles.logo}>F</span>
+        <span className={styles.logo}>F<HolidayHat /></span>
         <span className={styles.brandName}>Famigo</span>
       </Link>
 

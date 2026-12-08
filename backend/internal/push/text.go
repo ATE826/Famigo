@@ -1,6 +1,19 @@
 package push
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/ATE826/Famigo/backend/internal/siteappearance"
+)
+
+var newYearTitles = map[string]string{
+	"ru": siteappearance.GreetingTitle,
+	"en": "Happy New Year!",
+	"de": "Frohes neues Jahr!",
+	"es": "¡Feliz Año Nuevo!",
+	"ja": "あけましておめでとうございます！",
+	"zh": "新年快乐！",
+}
 
 var categoryTitles = map[string]map[string]string{
 	"ru": {"chat": "Новое сообщение", "calendar": "Обновление календаря", "reminder": "Напоминание о событии", "budget": "Обновление бюджета", "fridge": "Уведомление холодильника", "family": "Уведомление семьи", "release": "Обновление Famigo", "push_test": "Проверка уведомлений"},
@@ -23,6 +36,9 @@ func pushText(language, kind, notificationTitle string, noFamily bool) (string, 
 	if !ok {
 		language = "en"
 		fallback = notices[language]
+	}
+	if kind == "family" && noFamily && notificationTitle == siteappearance.GreetingTitle {
+		return newYearTitles[language], fallback[1]
 	}
 	if title := categoryTitles[language][kind]; title != "" {
 		return title, fallback[1]
