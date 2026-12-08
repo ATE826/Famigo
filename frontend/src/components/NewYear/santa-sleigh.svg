@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="122" viewBox="0 0 510 122">
+  <defs>
+    <linearGradient id="sleigh" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f56866"/>
+      <stop offset="1" stop-color="#ac343f"/>
+    </linearGradient>
+    <g id="reindeer">
+      <path d="M24 64 12 78 3 82M47 64l13 11 18 2m-31-9 5 19 12 5"
+            fill="none" stroke="#925738" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 53c7-8 21-9 32-6l12 3 7-14 3-10 14 2 4 6 11 3c7 4 3 11-2 12l-15-1-8 15c-4 9-14 12-29 12-14 0-23-4-29-12-5-2-9-6-10-11 4 4 8 3 10 1Z"
+            fill="#bf8150" stroke="#73442d" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M23 67 15 83l-12 8m43-20 1 11 17 10"
+            fill="none" stroke="#bf8150" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M62 43c5 1 10 3 15 6l-3 5-15-6Z" fill="#bf4a53"/>
+      <circle cx="65" cy="50" r="3" fill="#ffd37a"/>
+      <path d="M69 29c-4-7-5-14-2-22m2 16c-6-1-11-6-12-11m16 13c6-7 8-14 7-21m-3 16c6-2 11-6 13-11"
+            fill="none" stroke="#b48b64" stroke-width="2.7" stroke-linecap="round"/>
+      <path d="M71 32c-7 1-13-3-15-8 7-2 13 0 17 6" fill="#d29564" stroke="#73442d" stroke-width="1.7"/>
+      <ellipse cx="81" cy="35" rx="1.7" ry="2" fill="#2c251f"/>
+    </g>
+  </defs>
+  <g fill="#f3d288">
+    <path d="M16 58l1 5 5 1-5 1-1 5-1-5-5-1 5-1zm5 39 1 3 4 1-4 1-1 4-1-4-4-1 4-1zm137-63 2 5 5 1-5 2-2 5-1-5-5-2 5-1zm-9 69 1 3 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+    <circle cx="8" cy="79" r="1.5"/><circle cx="32" cy="55" r="1.3"/><circle cx="155" cy="70" r="1.8"/>
+  </g>
+  <g fill="none" stroke="#d6aa66" stroke-width="1.8">
+    <path d="M115 58Q177 84 235 58T350 56t117-6"/>
+    <path d="M124 73Q181 98 239 70T356 68t113-8"/>
+  </g>
+  <g transform="translate(165 4)"><use href="#reindeer"/></g>
+  <g transform="translate(283 2)"><use href="#reindeer"/></g>
+  <g transform="translate(401 0)"><use href="#reindeer"/><circle cx="97" cy="41" r="4" fill="#f36a71"/></g>
+  <g transform="translate(21 8)">
+    <path d="M31 77c-6-15-5-29 4-36 8-7 21-5 29 3 8 9 10 23 6 35Z" fill="#596b4d" stroke="#354832" stroke-width="2"/>
+    <path d="m43 41 13-10 11 7-10 7" fill="#b68e59"/>
+    <path d="M55 75c0-17 4-29 13-33l18 1c10 6 17 17 19 31" fill="#d64a53" stroke="#8f313d" stroke-width="2.5"/>
+    <path d="M82 55 95 64l18-11" fill="none" stroke="#d64a53" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m104 58 6-5" stroke="#fff1d9" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="114" cy="51" r="4" fill="#874735"/>
+    <path d="M67 28c6-11 23-8 26 3 2 12-6 21-15 18-11-2-16-9-11-21Z" fill="#eab281"/>
+    <path d="M65 32c-4 5-2 12 3 14 3 7 11 10 16 6 6 0 12-8 9-13-3 1-5-4-8-4-7-3-11 4-16-3Z" fill="#fff1db"/>
+    <path d="M65 30c-2-10 4-20 14-21 7 0 14 5 19 11l-8 5-7-5-2 10Z" fill="#df5358"/>
+    <path d="m66 30 20-4" stroke="#fff1db" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="98" cy="21" r="4.3" fill="#fff1db"/>
+    <circle cx="86" cy="33" r="1.45" fill="#48312b"/>
+    <path d="M13 68c8 2 16 4 26 4h50c17 0 30-7 37-21 3-6 12-7 16 0 6 11-5 28-21 38-9 5-20 6-35 6H49c-23 0-39-8-42-20-2-5 1-8 6-7Z" fill="url(#sleigh)" stroke="#78333b" stroke-width="2.5"/>
+    <path d="M13 74c11 5 20 7 38 7h38c23 0 36-9 44-23" fill="none" stroke="#ffc975" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="m39 94-2 9m67-10-1 9m-89-3c2 6 10 8 18 8h85c15 0 21-5 24-11" fill="none" stroke="#e9b55f" stroke-width="3.3" stroke-linecap="round"/>
+  </g>
+</svg>

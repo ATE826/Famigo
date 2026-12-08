@@ -1,4 +1,6 @@
 const zh = {
+  releaseAdmin: {"title":"更新通知","hint":"开启后即可向所有账号发布更新通知。","drafts":"更新草稿","empty":"暂无草稿。","skip":"不发送","publish":"发送给所有人","published":"通知已发送。","skipped":"已跳过此次更新。"},
+  santaFlight: "圣诞老人乘着驯鹿雪橇飞过。嗬嗬嗬！",
   siteAdmin: {"title":"管理面板","retry":"重新检查","newYear":"新年模式","newYearHint":"为所有用户显示帽子、飘雪和彩灯。如果在莫斯科时间1月1日零点开启，将送上新年祝福。","greetingTitle":"新年快乐！","greetingBody":"愿新的一年为您的家人带来更多温馨相聚和欢乐时光。Famigo 团队"},
   colorThemes:{"label": "配色主题", "famigo": "Famigo", "ocean": "海洋", "lavender": "薰衣草", "terra": "陶土", "graphite": "石墨"},
   cache: {"confirmTitle":"清除缓存？","confirmText":"仅删除此设备上的消息和媒体。服务器数据保留，打开聊天时将重新下载。","used":"已用：{size}","sizeUnknown":"无法获取缓存大小","title": "聊天缓存", "clear": "清除缓存", "description": "在此设备保存最多100 MB、7天。清除不会删除服务器数据。", "cleared": "缓存已清除，打开聊天时将重新下载。"},

@@ -61,7 +61,7 @@ export default function Sidebar() {
   return (
     <nav className={styles.sidebar} aria-label={t("nav.mainMenu")}>
       <Link to="/main" className={styles.brand} onClick={tapLogo} aria-label="Famigo">
-        <span className={styles.logo}>F<HolidayHat /></span>
+        <span className={styles.logo} data-logo-mark>F<HolidayHat /></span>
         <span className={styles.brandName}>Famigo</span>
       </Link>
 

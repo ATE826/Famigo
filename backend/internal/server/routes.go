@@ -82,6 +82,9 @@ func registerRoutes(r *gin.Engine, cfg config.Config, db *gorm.DB, log *slog.Log
 	appearance := siteappearance.New(db)
 	jsonAPI.GET("/site/appearance", appearance.Get)
 	admin.PUT("/appearance", appearance.Set)
+	admin.GET("/release-notifications", appearance.GetReleaseNotifications)
+	admin.PUT("/release-notifications", appearance.SetReleaseNotifications)
+	admin.POST("/release-notifications/:id/decision", appearance.DecideReleaseNotification)
 	push.New(db, cfg.Push, messageCipher).RegisterRoutes(authed)
 	family := authed.Group("/families/:familyID", families.RequireMember(db), subsService.RequireHomeAccess())
 

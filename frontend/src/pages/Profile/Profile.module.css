@@ -11,12 +11,17 @@
 }
 
 .ring {
+  position: relative;
   padding: 4px;
-  border: 3px solid var(--primary);
+  border: 3px solid var(--profile-ring-color, var(--primary));
   border-radius: 50%;
   display: flex;
   margin-bottom: 6px;
   transition: border-color 0.25s ease;
+}
+
+:global([data-new-year="true"]) .ring {
+  border-color: transparent;
 }
 
 .heroName {

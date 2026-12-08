@@ -10,6 +10,7 @@
     width: 260px;
     height: calc(100dvh - var(--site-banner-height, 0px));
     padding: 24px 16px;
+    padding-top: calc(24px + var(--app-garland-inset, 0px));
     display: flex;
     flex-direction: column;
     gap: 28px;

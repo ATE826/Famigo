@@ -81,7 +81,7 @@ function Main() {
     <main className={styles.page}>
       <header className={styles.header}>
         <button type="button" className={styles.brand} onClick={tapLogo} aria-label="Famigo">
-          <span className={styles.logo}>F<HolidayHat /></span>
+          <span className={styles.logo} data-logo-mark>F<HolidayHat /></span>
           <span className={styles.brandName}>Famigo</span>
         </button>
         <div className={styles.actions}>
@@ -105,7 +105,7 @@ function Main() {
             )}
           </Link>
           <Link to="/profile" className={styles.avatarLink} aria-label={t("nav.profile")}>
-            <Avatar userId={me?.id} letter={userLetter} tone={me?.tone} photo={me?.photo} size={44} />
+            <Avatar userId={me?.id} letter={userLetter} tone={me?.tone} photo={me?.photo} size={44} festive />
           </Link>
         </div>
       </header>

@@ -1,4 +1,6 @@
 const en = {
+  releaseAdmin: {"title":"Release notifications","hint":"You can publish to all accounts while this switch is on.","drafts":"Release drafts","empty":"No drafts yet.","skip":"Skip","publish":"Send to everyone","published":"Notification sent.","skipped":"Release skipped."},
+  santaFlight: "Santa is flying in his sleigh with reindeer. Ho ho ho!",
   siteAdmin: {"title":"Admin panel","retry":"Check again","newYear":"New Year mode","newYearHint":"Show the hat, snow, and lights for everyone. If enabled by midnight, a greeting arrives on January 1 at 00:00 Moscow time.","greetingTitle":"Happy New Year!","greetingBody":"May your family enjoy more warm gatherings and joyful moments in the new year. The Famigo team"},
   colorThemes:{"label": "Color theme", "famigo": "Famigo", "ocean": "Ocean", "lavender": "Lavender", "terra": "Terracotta", "graphite": "Graphite"},
   cache: {"confirmTitle":"Clear cache?","confirmText":"Messages and media will be removed only from this device. They remain on the server and download when you open a chat.","used":"Used: {size}","sizeUnknown":"Cache size unavailable","title": "Chat cache", "clear": "Clear cache", "description": "Messages and media on this device. Up to 100 MB for 7 days. Clearing does not delete server data.", "cleared": "Cache cleared. Chats will download again when opened."},

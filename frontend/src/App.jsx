@@ -64,8 +64,8 @@ function App() {
         <LanguageProvider>
           <LegalProvider>
             <BrowserRouter basename={import.meta.env.BASE_URL}>
-              <EasterEggs>
               <SiteAppearanceProvider>
+              <EasterEggs>
               <NewYear />
               <Routes>
                 <Route element={<AuthLayout />}>
@@ -124,8 +124,8 @@ function App() {
                   <Route path="/notifications" element={<Notifications />} />
                 </Route>
               </Routes>
-              </SiteAppearanceProvider>
               </EasterEggs>
+              </SiteAppearanceProvider>
             </BrowserRouter>
           </LegalProvider>
         </LanguageProvider>

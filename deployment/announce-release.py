@@ -1,32 +1,26 @@
 #!/usr/bin/env python3
-"""Publish a release once per existing account, after a successful deployment."""
+"""Save a release notification for the owner to review in /admin."""
 import argparse
 import pathlib
 import subprocess
-import uuid
 
-def publish(release_id, body):
-    if not release_id or not body.strip() or len(body) > 5000:
-        raise ValueError("Provide a release ID and 1–5000 characters of release notes")
+def queue_release(release_id, body):
+    if not 1 <= len(release_id) <= 128 or not 1 <= len(body) <= 5000:
+        raise ValueError("Provide a release ID (1–128 characters) and release notes (1–5000 characters)")
     command = ["docker", "exec", "-i", "famigo-db-1", "psql", "-U", "famigo", "-d", "famigo", "-v", "ON_ERROR_STOP=1", "-At"]
-    result = subprocess.run(command, input="SELECT id FROM users;\n", text=True, encoding="utf-8", capture_output=True, check=True)
-    ids = [uuid.UUID(line) for line in result.stdout.splitlines() if line.strip()]
-    rows = []
-    for user_id in ids:
-        notification_id = uuid.uuid5(uuid.NAMESPACE_URL, f"famigo-release:{release_id}:{user_id}")
-        rows.append(f"('{notification_id}','{user_id}','family','Famigo','{body.replace(chr(39), chr(39)*2)}','/notifications')")
-    if not rows:
-        print("Release notifications: 0 accounts")
-        return
-    sql = "INSERT INTO notifications(id,user_id,type,title,body,link) VALUES " + ",".join(rows) + " ON CONFLICT (id) DO NOTHING;\n"
-    # A single atomic statement; the notification trigger also respects normal
-    # per-device push subscriptions and category settings at delivery time.
-    result = subprocess.run(command, input=sql, text=True, encoding="utf-8", capture_output=True, check=True)
-    print("Release notification result:", result.stdout.strip())
+    key_hex = release_id.encode("utf-8").hex()
+    body_hex = body.encode("utf-8").hex()
+    sql = f"""
+        INSERT INTO site_release_notifications (release_key, body)
+        VALUES (convert_from(decode('{key_hex}', 'hex'), 'UTF8'), convert_from(decode('{body_hex}', 'hex'), 'UTF8'))
+        ON CONFLICT (release_key) DO NOTHING;
+    """
+    subprocess.run(command, input=sql, text=True, encoding="utf-8", check=True)
+    print("Review release notifications in /admin.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release_id")
     parser.add_argument("notes_file", type=pathlib.Path)
     args = parser.parse_args()
-    publish(args.release_id, args.notes_file.read_text(encoding="utf-8-sig").strip())
+    queue_release(args.release_id.strip(), args.notes_file.read_text(encoding="utf-8-sig").strip())

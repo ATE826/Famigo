@@ -1,24 +1,36 @@
+:global([data-new-year="true"]) {
+  --site-banner-height: 28px;
+}
+
 .decoration {
   pointer-events: none;
 }
 
 .garland {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 20;
   display: block;
   width: 100%;
-  height: clamp(18px, 2.4vw, 29px);
+  height: var(--site-banner-height);
 }
 
 @media (min-width: 1024px) {
-  :global([data-new-year="true"]) {
+  :global([data-new-year="true"]:not(:has([data-app-topbar]))) {
     --site-banner-height: 32px;
   }
 
-  .garland {
-    position: static;
-    height: var(--site-banner-height);
+  :global([data-new-year="true"]:has([data-app-topbar])) {
+    --site-banner-height: 0px;
+    --app-garland-inset: 30px;
+  }
+
+  :global([data-new-year="true"]:has([data-app-topbar])) > .decoration {
+    position: relative;
+  }
+
+  :global([data-new-year="true"]:has([data-app-topbar])) > .decoration .garland {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 20;
+    height: var(--app-garland-inset);
   }
 }
 
@@ -30,18 +42,6 @@
 
 .socket {
   fill: #4c6256;
-}
-
-.bulb ellipse {
-  fill: #efb956;
-}
-
-.bulb:nth-of-type(3n + 2) ellipse {
-  fill: #d7787b;
-}
-
-.bulb:nth-of-type(3n + 3) ellipse {
-  fill: #81b69e;
 }
 
 .snow {
@@ -78,10 +78,65 @@
   pointer-events: none;
 }
 
+.tinsel {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+}
+
 @media (max-width: 640px) {
   .flake:nth-child(n + 23) { display: none; }
 }
 
+.flight {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1200;
+  display: block;
+  width: auto;
+  height: 170px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flight::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+.sleigh {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  width: clamp(230px, 42vw, 460px);
+  height: auto;
+  filter: drop-shadow(0 2px 6px rgb(34 22 17 / 25%));
+  animation: flyover 4.1s linear both;
+}
+
+@keyframes flyover {
+  0% { transform: translate(-102%, 12px) rotate(3deg); }
+  32% { transform: translate(calc(32vw - 68%), -3px) rotate(-2deg); }
+  68% { transform: translate(calc(68vw - 32%), 3px) rotate(2deg); }
+  100% { transform: translate(102vw, -10px) rotate(-3deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .snow { display: none; }
+
+  .sleigh {
+    left: 50%;
+    animation: sleighFade 4.1s ease both;
+  }
+}
+
+@keyframes sleighFade {
+  0%, 100% { opacity: 0; transform: translateX(-50%); }
+  12%, 86% { opacity: 1; transform: translateX(-50%); }
 }

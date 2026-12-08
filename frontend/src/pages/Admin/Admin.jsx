@@ -10,6 +10,7 @@ import { t } from "../../i18n";
 import { useData } from "../../store/DataContext";
 import { useSiteAppearance } from "../../store/SiteAppearanceContext";
 import NotFound from "../NotFound/NotFound";
+import ReleaseNotifications from "./ReleaseNotifications";
 import styles from "./Admin.module.css";
 
 function OwnerPanel() {
@@ -75,6 +76,7 @@ function OwnerPanel() {
           </>
         )}
       </Card>
+      {access.allowed && <ReleaseNotifications />}
     </Page>
   );
 }

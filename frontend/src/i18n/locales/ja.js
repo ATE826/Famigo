@@ -1,4 +1,6 @@
 const ja = {
+  releaseAdmin: {"title":"更新のお知らせ","hint":"オンにすると、すべてのアカウントにお知らせを送信できます。","drafts":"下書き","empty":"下書きはありません。","skip":"送信しない","publish":"全員に送信","published":"お知らせを送信しました。","skipped":"送信を見送りました。"},
+  santaFlight: "サンタがトナカイのそりで飛んでいます。ホッホッホ！",
   siteAdmin: {"title":"管理パネル","retry":"再確認","newYear":"新年モード","newYearHint":"帽子、雪、イルミネーションを全員に表示します。モスクワ時間の1月1日午前0時に有効なら、新年の挨拶が届きます。","greetingTitle":"あけましておめでとうございます！","greetingBody":"新しい年が、ご家族に温かなひとときと喜びをもたらしますように。Famigoチーム"},
   colorThemes:{"label": "カラーテーマ", "famigo": "Famigo", "ocean": "オーシャン", "lavender": "ラベンダー", "terra": "テラコッタ", "graphite": "グラファイト"},
   cache: {"confirmTitle":"キャッシュを消去しますか？","confirmText":"この端末のメッセージとメディアのみ消去します。サーバーに残り、チャットを開くと再取得します。","used":"使用容量: {size}","sizeUnknown":"容量を取得できません","title": "チャットキャッシュ", "clear": "キャッシュを消去", "description": "この端末に最大100 MB、7日間保存します。サーバーのデータは削除されません。", "cleared": "消去しました。チャットを開くと再取得します。"},
