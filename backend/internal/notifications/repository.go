@@ -50,12 +50,13 @@ func insert(db *gorm.DB, familyID uuid.UUID, userIDs []uuid.UUID, n Notification
 	rows := make([]models.Notification, len(userIDs))
 	for i, id := range userIDs {
 		rows[i] = models.Notification{
-			UserID:   id,
-			FamilyID: &familyID,
-			Type:     n.Type,
-			Title:    n.Title,
-			Body:     optional(n.Body),
-			Link:     optional(n.Link),
+			ChatMessageID: n.ChatMessageID,
+			UserID:        id,
+			FamilyID:      &familyID,
+			Type:          n.Type,
+			Title:         n.Title,
+			Body:          optional(n.Body),
+			Link:          optional(n.Link),
 		}
 	}
 	return db.Create(&rows).Error
@@ -80,7 +81,8 @@ func list(db *gorm.DB, userID uuid.UUID, before *time.Time, limit int) ([]Item, 
 	items := make([]Item, len(rows))
 	for i, r := range rows {
 		items[i] = Item{
-			ID: r.ID, FamilyID: r.FamilyID, Type: r.Type, Title: r.Title,
+			ChatMessageID: r.ChatMessageID,
+			ID:            r.ID, FamilyID: r.FamilyID, Type: r.Type, Title: r.Title,
 			Body: r.Body, Link: r.Link, ReadAt: r.ReadAt, CreatedAt: r.CreatedAt,
 		}
 	}

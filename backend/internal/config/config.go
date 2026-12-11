@@ -20,6 +20,7 @@ import (
 	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/ATE826/Famigo/backend/internal/mail"
 	"github.com/ATE826/Famigo/backend/internal/push"
+	"github.com/google/uuid"
 )
 
 type Config struct {
@@ -31,6 +32,9 @@ type Config struct {
 	Port       string
 	// DatabaseURL — строка подключения к PostgreSQL.
 	DatabaseURL string
+
+	// AdminUserID — единственный аккаунт с доступом к панели сайта. Пустое значение закрывает панель.
+	AdminUserID uuid.UUID
 
 	// JWTSecret подписывает токены доступа. Утечка = любой может войти под любым пользователем.
 	JWTSecret       []byte
@@ -105,6 +109,12 @@ func Load(log *slog.Logger) (Config, error) {
 		return Config{}, err
 	}
 	var err error
+	if value := strings.TrimSpace(os.Getenv("ADMIN_USER_ID")); value != "" {
+		cfg.AdminUserID, err = uuid.Parse(value)
+		if err != nil || cfg.AdminUserID == uuid.Nil {
+			return Config{}, errors.New("ADMIN_USER_ID должен быть UUID существующего аккаунта или пустым")
+		}
+	}
 	cfg.Captcha = auth.CaptchaConfig{ClientKey: strings.TrimSpace(os.Getenv("SMARTCAPTCHA_CLIENT_KEY")), ServerKey: strings.TrimSpace(os.Getenv("SMARTCAPTCHA_SERVER_KEY")), AllowedHosts: splitList(os.Getenv("SMARTCAPTCHA_ALLOWED_HOSTS"))}
 	if (cfg.Captcha.ClientKey == "") != (cfg.Captcha.ServerKey == "") {
 		return Config{}, errors.New("SmartCaptcha: задайте оба ключа SMARTCAPTCHA_CLIENT_KEY и SMARTCAPTCHA_SERVER_KEY")

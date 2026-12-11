@@ -16,9 +16,11 @@ function ReceiptScan() {
   const navigate = useNavigate();
   const { plan } = useData();
   const videoRef = useRef(null);
+  const cameraRequest = useRef(null);
   const [error, setError] = useState("");
   const [manual, setManual] = useState("");
-  const [cameraOff, setCameraOff] = useState(!canDetect);
+  const [cameraState, setCameraState] = useState("idle");
+  const [cameraStream, setCameraStream] = useState(null);
 
   function accept(raw) {
     const receipt = parseReceipt(raw);
@@ -30,40 +32,83 @@ function ReceiptScan() {
   }
 
   useEffect(() => {
-    if (!canDetect || !plan.receipts) return undefined;
-    let stream;
-    let timer;
-    let stopped = false;
-    const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    if (!plan.receipts) return;
+    return () => {
+      cameraRequest.current?.stream?.getTracks().forEach((track) => track.stop());
+      cameraRequest.current = null;
+    };
+  }, [plan.receipts]);
 
-    async function start() {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        if (stopped) {
-          stream.getTracks().forEach((track) => track.stop());
-          return;
-        }
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        timer = setInterval(async () => {
-          const codes = await detector.detect(videoRef.current).catch(() => []);
-          const hit = codes.find((c) => parseReceipt(c.rawValue));
-          if (hit) {
-            clearInterval(timer);
-            navigate("/budget/add", { replace: true, state: { prefill: parseReceipt(hit.rawValue) } });
-          }
-        }, 400);
-      } catch {
-        setCameraOff(true);
+  async function startCamera() {
+    if (cameraRequest.current || !plan.receipts) return;
+    const request = {};
+    cameraRequest.current = request;
+    setCameraState("starting");
+    try {
+      request.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      if (cameraRequest.current !== request) {
+        request.stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      setCameraStream(request.stream);
+      setCameraState("active");
+    } catch {
+      if (cameraRequest.current !== request) return;
+      cameraRequest.current = null;
+      setCameraState("failed");
+    }
+  }
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!cameraStream || !video || !plan.receipts) return;
+    let active = true;
+    let timer;
+    function stopCamera() {
+      active = false;
+      clearTimeout(timer);
+      cameraStream.getTracks().forEach((track) => track.stop());
+      if (cameraRequest.current?.stream === cameraStream) cameraRequest.current = null;
+      setCameraStream(null);
+      setCameraState("idle");
+    }
+    async function scan(detector) {
+      const codes = await detector.detect(video).catch(() => []);
+      if (!active) return;
+      const hit = codes.map((code) => parseReceipt(code.rawValue)).find(Boolean);
+      if (hit) {
+        stopCamera();
+        navigate("/budget/add", { replace: true, state: { prefill: hit } });
+      } else {
+        timer = setTimeout(() => void scan(detector), 400);
       }
     }
-    start();
+    async function preview() {
+      try {
+        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        video.srcObject = cameraStream;
+        await video.play();
+        if (active) void scan(detector);
+      } catch {
+        if (active) {
+          stopCamera();
+          setCameraState("failed");
+        }
+      }
+    }
+    function onVisibilityChange() {
+      if (document.hidden) stopCamera();
+    }
+    if (document.hidden) stopCamera();
+    else void preview();
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
-      stopped = true;
-      clearInterval(timer);
-      stream?.getTracks().forEach((track) => track.stop());
+      active = false;
+      clearTimeout(timer);
+      video.srcObject = null;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [navigate, plan.receipts]);
+  }, [cameraStream, navigate, plan.receipts]);
 
   if (!plan.receipts) return <Navigate to="/premium" state={{ reason: "receipts" }} replace />;
 
@@ -92,12 +137,16 @@ function ReceiptScan() {
 
       <FutureNotice />
 
-      {!cameraOff ? (
+      {cameraState === "active" ? (
         <div className={styles.camera}>
           <video ref={videoRef} className={styles.video} muted playsInline />
           <span className={styles.frame} />
           <p className={styles.hint}>{t("receipt.hint")}</p>
         </div>
+      ) : canDetect && navigator.mediaDevices?.getUserMedia && cameraState !== "failed" ? (
+        <Button type="button" onClick={startCamera} disabled={cameraState === "starting"}>
+          {t("receipt.openCamera")}
+        </Button>
       ) : (
         <p className={styles.notice} role="status">
           <Icon name="camera" size={18} strokeWidth={1.8} />

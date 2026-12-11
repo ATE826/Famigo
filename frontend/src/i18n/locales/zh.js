@@ -1,8 +1,12 @@
 const zh = {
+  releaseAdmin: {"title":"更新通知","hint":"开启后即可向所有账号发布更新通知。","drafts":"更新草稿","empty":"暂无草稿。","skip":"不发送","publish":"发送给所有人","published":"通知已发送。","skipped":"已跳过此次更新。"},
+  santaFlight: "圣诞老人乘着驯鹿雪橇飞过。嗬嗬嗬！",
+  siteAdmin: {"title":"管理面板","retry":"重新检查","newYear":"新年模式","newYearHint":"为所有用户显示帽子、飘雪和彩灯。如果在莫斯科时间1月1日零点开启，将送上新年祝福。","greetingTitle":"新年快乐！","greetingBody":"愿新的一年为您的家人带来更多温馨相聚和欢乐时光。Famigo 团队"},
   colorThemes:{"label": "配色主题", "famigo": "Famigo", "ocean": "海洋", "lavender": "薰衣草", "terra": "陶土", "graphite": "石墨"},
   cache: {"confirmTitle":"清除缓存？","confirmText":"仅删除此设备上的消息和媒体。服务器数据保留，打开聊天时将重新下载。","used":"已用：{size}","sizeUnknown":"无法获取缓存大小","title": "聊天缓存", "clear": "清除缓存", "description": "在此设备保存最多100 MB、7天。清除不会删除服务器数据。", "cleared": "缓存已清除，打开聊天时将重新下载。"},
   presence: {"yesterday":"昨天","daysAgo":{"other": "{count}天前"},"online": "在线", "offline": "离线", "lastSeen": "上次在线：{time}"},
-  push: {"test":"测试推送","testPending":"测试已排队，请稍等几秒。","testAccepted":"推送服务已接受，请检查设备通知。","testFailed":"推送被拒绝或服务不可用，请稍后重试。","title": "推送通知", "description": "即使关闭标签页，也能在此设备接收服务通知。消息正文和日程名称不会发送到锁屏。", "unsupported": "此浏览器不支持推送，需要 HTTPS 和 Web Push。", "unavailable": "服务器尚未配置推送服务。", "consent": "我同意为服务通知处理我的推送订阅数据。", "terms": "单独同意条款", "device": "在此设备启用", "browserHint": "下方类别设置同样适用于推送。订阅最长90天，退出登录后需重新设置。", "allOff": "关闭所有设备的推送", "ios": "iPhone/iPad 请从主屏幕打开网站（iOS/iPadOS 16.4及以上）。送达取决于浏览器、网络和系统设置。", "permission": "浏览器未允许通知，请检查网站权限。"},
+  pushChatPreview: {"title":"在推送通知中显示消息正文","hint":"简短预览可能会显示在此设备的锁屏上。","unavailable":"请先在此设备上开启推送通知。","attachment":"附件"},
+  push: {"test":"测试推送","testPending":"测试已排队，请稍等几秒。","testAccepted":"推送服务已接受，请检查设备通知。","testFailed":"推送被拒绝或服务不可用，请稍后重试。","title": "推送通知", "description": "即使关闭标签页，此设备也能收到通知。", "unsupported": "此浏览器不支持推送，需要 HTTPS 和 Web Push。", "unavailable": "服务器尚未配置推送服务。", "consent": "我同意为服务通知处理我的推送订阅数据。", "terms": "单独同意条款", "device": "在此设备启用", "browserHint": "下方类别设置同样适用于推送。订阅最长90天，退出登录后需重新设置。", "allOff": "关闭所有设备的推送", "ios": "iPhone/iPad 请从主屏幕打开网站（iOS/iPadOS 16.4及以上）。送达取决于浏览器、网络和系统设置。", "permission": "浏览器未允许通知，请检查网站权限。"},
   calendarExtra: {"open": "打开日程：{title}", "none": "无", "repeat": "重复", "daily": "每天", "weekly": "每周", "monthly": "每月", "yearly": "每年", "biweekly": "每两周", "custom": "自定义计划", "unit": "周期单位", "interval": "每 N 个周期", "until": "截止日期（可选）", "edit": "编辑日程", "details": "日程详情", "series": "编辑和删除会应用于整个系列。", "author": "创建者", "ends": "结束", "confirmDelete": "删除日程及其所有重复项？", "reminder30": "提前30分钟", "reminder60": "提前1小时", "reminder120": "提前2小时", "reminder1440": "提前1天", "reminder2880": "提前2天", "reminder10080": "提前1周", "reminderTitle": "提醒：{title}"},
   homeAccess: {"title":"当前套餐无法访问此住宅","text":"住宅数据已保留。Free 可访问最先添加的 2 处住宅，Premium 可访问最先添加的 3 处。升级套餐即可恢复访问。"},
   reset: {
@@ -872,6 +876,7 @@ const zh = {
     upsell: "Premium+ 可查看 {count} 天历史",
   },
   receipt: {
+    openCamera: "开启摄像头",
     title: "小票",
     fromQr: "通过小票二维码填写",
     hint: "将相机对准小票上的二维码",
@@ -934,7 +939,7 @@ const zh = {
     recordDevice: "未找到摄像头或麦克风。",
     recordFailed: "录制失败，请重试。",
     recording: "正在录制消息",
-    recordAllow: "请允许访问并继续按住录制按钮",
+    recordAllow: "请允许访问摄像头和麦克风以录制视频，或允许访问麦克风以录制语音。",
     recordLocked: "录制已锁定，完成后请发送。",
     recordSlide: "向上滑动到锁图标即可松开手指",
     recordHold: "点击切换模式，长按录制",

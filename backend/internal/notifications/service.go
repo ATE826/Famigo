@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/ATE826/Famigo/backend/internal/chatpreview"
+	"github.com/ATE826/Famigo/backend/internal/fieldcrypt"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
@@ -12,10 +14,15 @@ import (
 )
 
 type Service struct {
-	db *gorm.DB
+	db     *gorm.DB
+	cipher *fieldcrypt.Cipher
 }
 
 func NewService(db *gorm.DB) *Service { return &Service{db: db} }
+
+func NewServiceWithChatPreviews(db *gorm.DB, cipher *fieldcrypt.Cipher) *Service {
+	return &Service{db: db, cipher: cipher}
+}
 
 // NotifyFamily отправляет уведомление всем участникам семьи, кроме except
 // (обычно кроме автора действия: себе уведомление о своём расходе не нужно).
@@ -42,7 +49,33 @@ func (s *Service) NotifyUsers(tx *gorm.DB, familyID uuid.UUID, userIDs []uuid.UU
 }
 
 func (s *Service) List(ctx context.Context, userID uuid.UUID, before *time.Time, limit int) ([]Item, error) {
-	return list(s.db.WithContext(ctx), userID, before, limit)
+	db := s.db.WithContext(ctx)
+	items, err := list(db, userID, before, limit)
+	if err != nil || s.cipher == nil {
+		return items, err
+	}
+	var ids []uuid.UUID
+	for _, item := range items {
+		if item.ChatMessageID != nil {
+			ids = append(ids, *item.ChatMessageID)
+		}
+	}
+	if len(ids) == 0 {
+		return items, nil
+	}
+	previews, err := chatpreview.Load(db, s.cipher, userID, ids, false)
+	if err != nil {
+		return nil, err
+	}
+	for i := range items {
+		item := &items[i]
+		if item.ChatMessageID != nil {
+			preview := previews[*item.ChatMessageID]
+			item.Body = optional(preview.Text)
+			item.PreviewKind = preview.Kind
+		}
+	}
+	return items, nil
 }
 
 func (s *Service) UnreadCount(ctx context.Context, userID uuid.UUID) (int, error) {

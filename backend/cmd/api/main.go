@@ -25,6 +25,7 @@ import (
 	"github.com/ATE826/Famigo/backend/internal/database"
 	"github.com/ATE826/Famigo/backend/internal/mail"
 	"github.com/ATE826/Famigo/backend/internal/server"
+	"github.com/ATE826/Famigo/backend/internal/siteappearance"
 )
 
 func main() {
@@ -111,6 +112,7 @@ func run(log *slog.Logger) error {
 	}
 	go push.New(db, cfg.Push, cipher).Run(ctx, log)
 	go calendar.NewService(db, notifications.NewService(db)).RunReminders(ctx, log)
+	go siteappearance.New(db).RunGreetings(ctx, log)
 
 	handler, err := server.New(cfg, db, log)
 	if err != nil {

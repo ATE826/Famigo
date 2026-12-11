@@ -1,8 +1,12 @@
 const de = {
+  releaseAdmin: {"title":"Update-Mitteilungen","hint":"Bei aktiviertem Schalter können Mitteilungen an alle Konten gesendet werden.","drafts":"Entwürfe","empty":"Noch keine Entwürfe.","skip":"Überspringen","publish":"An alle senden","published":"Mitteilung gesendet.","skipped":"Update übersprungen."},
+  santaFlight: "Der Weihnachtsmann fliegt mit seinem Rentierschlitten. Ho ho ho!",
+  siteAdmin: {"title":"Administrationsbereich","retry":"Erneut prüfen","newYear":"Neujahrsmodus","newYearHint":"Zeigt Mütze, Schnee und Lichter für alle. Ist der Modus um Mitternacht aktiv, folgt am 1. Januar um 00:00 Uhr Moskauer Zeit ein Gruß.","greetingTitle":"Frohes neues Jahr!","greetingBody":"Wir wünschen Ihrer Familie viele schöne Begegnungen und Momente im neuen Jahr. Das Famigo-Team"},
   colorThemes:{"label": "Farbthema", "famigo": "Famigo", "ocean": "Ozean", "lavender": "Lavendel", "terra": "Terrakotta", "graphite": "Graphit"},
   cache: {"confirmTitle":"Cache leeren?","confirmText":"Nachrichten und Medien werden nur von diesem Gerät entfernt. Sie bleiben auf dem Server und werden beim Öffnen eines Chats geladen.","used":"Belegt: {size}","sizeUnknown":"Cache-Größe nicht verfügbar","title": "Chat-Cache", "clear": "Cache leeren", "description": "Nachrichten und Medien auf diesem Gerät: bis zu 100 MB für 7 Tage. Serverdaten bleiben erhalten.", "cleared": "Cache geleert. Chats werden beim Öffnen erneut geladen."},
   presence: {"yesterday":"gestern","daysAgo":{"one": "vor {count} Tag", "other": "vor {count} Tagen"},"online": "online", "offline": "offline", "lastSeen": "Zuletzt online: {time}"},
-  push: {"test":"Push testen","testPending":"Test in der Warteschlange. Bitte kurz warten.","testAccepted":"Push vom Zustelldienst angenommen. Prüfe die Mitteilungen des Geräts.","testFailed":"Push abgelehnt oder Zustelldienst nicht erreichbar. Versuche es später erneut.","title": "Push-Mitteilungen", "description": "Dienstmitteilungen auf diesem Gerät, auch bei geschlossenem Tab. Nachrichtentexte und Termintitel erscheinen nicht auf dem Sperrbildschirm.", "unsupported": "Push ist hier nicht verfügbar. HTTPS und Web Push werden benötigt.", "unavailable": "Push ist auf dem Server noch nicht eingerichtet.", "consent": "Ich stimme der Verarbeitung meiner Push-Abonnementdaten für Dienstmitteilungen zu.", "terms": "Gesonderte Einwilligung", "device": "Auf diesem Gerät aktivieren", "browserHint": "Die Kategorien unten gelten auch für Push. Abonnements gelten bis zu 90 Tage; nach Abmeldung neu einrichten.", "allOff": "Push auf allen Geräten deaktivieren", "ios": "Auf iPhone/iPad die Seite vom Home-Bildschirm öffnen (iOS/iPadOS 16.4+). Zustellung hängt von Browser, Netz und Betriebssystem ab.", "permission": "Benachrichtigungen sind nicht erlaubt. Prüfe die Website-Berechtigungen im Browser."},
+  pushChatPreview: {"title":"Nachrichtentext in Push-Mitteilungen","hint":"Eine kurze Vorschau kann auf dem Sperrbildschirm dieses Geräts erscheinen.","unavailable":"Aktiviere zuerst Push auf diesem Gerät.","attachment":"Anhang"},
+  push: {"test":"Push testen","testPending":"Test in der Warteschlange. Bitte kurz warten.","testAccepted":"Push vom Zustelldienst angenommen. Prüfe die Mitteilungen des Geräts.","testFailed":"Push abgelehnt oder Zustelldienst nicht erreichbar. Versuche es später erneut.","title": "Push-Mitteilungen", "description": "Mitteilungen auf diesem Gerät, auch wenn der Tab geschlossen ist.", "unsupported": "Push ist hier nicht verfügbar. HTTPS und Web Push werden benötigt.", "unavailable": "Push ist auf dem Server noch nicht eingerichtet.", "consent": "Ich stimme der Verarbeitung meiner Push-Abonnementdaten für Dienstmitteilungen zu.", "terms": "Gesonderte Einwilligung", "device": "Auf diesem Gerät aktivieren", "browserHint": "Die Kategorien unten gelten auch für Push. Abonnements gelten bis zu 90 Tage; nach Abmeldung neu einrichten.", "allOff": "Push auf allen Geräten deaktivieren", "ios": "Auf iPhone/iPad die Seite vom Home-Bildschirm öffnen (iOS/iPadOS 16.4+). Zustellung hängt von Browser, Netz und Betriebssystem ab.", "permission": "Benachrichtigungen sind nicht erlaubt. Prüfe die Website-Berechtigungen im Browser."},
   calendarExtra: {"open": "Termin öffnen: {title}", "none": "Keine", "repeat": "Wiederholen", "daily": "Täglich", "weekly": "Wöchentlich", "monthly": "Monatlich", "yearly": "Jährlich", "biweekly": "Alle 2 Wochen", "custom": "Eigener Zeitplan", "unit": "Zeiteinheit", "interval": "Alle N Einheiten", "until": "Enddatum (optional)", "edit": "Termin bearbeiten", "details": "Termindetails", "series": "Änderungen und Löschen gelten für die gesamte Serie.", "author": "Erstellt von", "ends": "Ende", "confirmDelete": "Termin und alle Wiederholungen löschen?", "reminder30": "30 Minuten vorher", "reminder60": "1 Stunde vorher", "reminder120": "2 Stunden vorher", "reminder1440": "1 Tag vorher", "reminder2880": "2 Tage vorher", "reminder10080": "1 Woche vorher", "reminderTitle": "Erinnerung: {title}"},
   homeAccess: {"title":"Haus im aktuellen Tarif nicht verfügbar","text":"Die Daten bleiben gespeichert. Free umfasst die ersten 2 hinzugefügten Häuser, Premium die ersten 3. Ein höherer Tarif stellt den Zugriff wieder her."},
   reset: {
@@ -875,6 +879,7 @@ const de = {
     upsell: "{count} Tage Verlauf mit Premium+",
   },
   receipt: {
+    openCamera: "Kamera einschalten",
     title: "Kassenbon",
     fromQr: "Mit dem QR-Code des Bons ausfüllen",
     hint: "Richte die Kamera auf den QR-Code auf dem Bon",
@@ -937,7 +942,7 @@ const de = {
     recordDevice: "Kamera oder Mikrofon nicht gefunden.",
     recordFailed: "Aufnahme fehlgeschlagen. Erneut versuchen.",
     recording: "Nachricht aufnehmen",
-    recordAllow: "Zugriff erlauben und Aufnahmetaste gedrückt halten",
+    recordAllow: "Erlaube den Zugriff auf Kamera und Mikrofon für Video oder nur auf das Mikrofon für Sprache.",
     recordLocked: "Aufnahme fixiert. Zum Abschluss senden.",
     recordSlide: "Zum Schloss nach oben ziehen",
     recordHold: "Klicken zum Wechseln. Gedrückt halten zum Aufnehmen.",

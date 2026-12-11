@@ -68,3 +68,12 @@ p{
   font-size: 14px;
   line-height: 1.4;
 }
+
+:global([data-palette="graphite"]) .form > button[type="submit"] {
+  background: var(--accent);
+  color: var(--on-critical);
+}
+
+:global([data-palette="graphite"]) .form > button[type="submit"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 90%, var(--on-critical));
+}

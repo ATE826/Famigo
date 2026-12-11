@@ -4,6 +4,7 @@ import Avatar from "../../components/Avatar/Avatar";
 import Card from "../../components/Card/Card";
 import Icon from "../../components/Icon/Icon";
 import MenuRow from "../../components/MenuRow/MenuRow";
+import HolidayTinsel from "../../components/NewYear/HolidayTinsel";
 import Page from "../../components/Page/Page";
 import PageHeader from "../../components/PageHeader/PageHeader";
 import { useData } from "../../store/DataContext";
@@ -81,8 +82,9 @@ function Profile() {
       />
 
       <div className={styles.hero}>
-        <span className={styles.ring} style={{ borderColor: ringColor }}>
+        <span className={styles.ring} style={{ "--profile-ring-color": ringColor }}>
           <Avatar userId={me?.id} letter={me.letter} tone={me.tone} photo={me.photo} size={88} />
+          <HolidayTinsel />
         </span>
         <div className={styles.photoActions}>
           <label className={styles.photoButton}>

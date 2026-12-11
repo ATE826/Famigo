@@ -13,11 +13,11 @@ export default function TopBar() {
   const myHome = homeOf(homes, currentUserId);
 
   return (
-    <header className={styles.bar}>
+    <header className={styles.bar} data-app-topbar>
       {myHome && (
         <Link to={`/more/home/${myHome.id}`} className={styles.home}>
           <Icon name="home" size={16} strokeWidth={1.8} />
-          {t("common.nowAt", { name: myHome.name })}
+          <span>{t("common.nowAt", { name: myHome.name })}</span>
         </Link>
       )}
       <SosButton />
@@ -28,7 +28,7 @@ export default function TopBar() {
         )}
       </Link>
       <Link to="/profile" className={styles.profile}>
-        <Avatar userId={me?.id} letter={me?.letter ?? ""} tone={me?.tone} photo={me?.photo} size={40} />
+        <Avatar userId={me?.id} letter={me?.letter ?? ""} tone={me?.tone} photo={me?.photo} size={40} festive />
         {me?.name}
       </Link>
     </header>

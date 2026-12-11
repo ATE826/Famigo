@@ -1,5 +1,5 @@
 .splash {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--site-banner-height, 0px));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7,6 +7,7 @@
 }
 
 .logo {
+  position: relative;
   width: 72px;
   height: 72px;
   padding-right: 8px;

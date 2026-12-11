@@ -23,6 +23,7 @@ import (
 	"github.com/ATE826/Famigo/backend/internal/products"
 	"github.com/ATE826/Famigo/backend/internal/push"
 	"github.com/ATE826/Famigo/backend/internal/recipes"
+	"github.com/ATE826/Famigo/backend/internal/siteappearance"
 	"github.com/ATE826/Famigo/backend/internal/subscriptions"
 	"github.com/ATE826/Famigo/backend/internal/users"
 )
@@ -47,7 +48,7 @@ func registerRoutes(r *gin.Engine, cfg config.Config, db *gorm.DB, log *slog.Log
 	}
 
 	tokens := auth.NewTokenManager(cfg.JWTSecret, cfg.AccessTokenTTL)
-	notifyService := notifications.NewService(db)
+	notifyService := notifications.NewServiceWithChatPreviews(db, messageCipher)
 	authService := auth.NewService(db, tokens, cfg.RefreshTokenTTL, cfg.LegalVersion)
 	if sender := mail.New(cfg.Mail); sender != nil {
 		authService.SetEmailSender(sender, cfg.JWTSecret)
@@ -74,6 +75,16 @@ func registerRoutes(r *gin.Engine, cfg config.Config, db *gorm.DB, log *slog.Log
 	cookie := jsonAPI.Group("", refreshLimiter.ByIP("refresh:"), httpx.SameOrigin(cfg.AllowedOrigins))
 	authed := jsonAPI.Group("", auth.RequireAuth(tokens, db))
 	authedUpload := uploadAPI.Group("", auth.RequireAuth(tokens, db))
+	admin := authed.Group("/admin", auth.RequireSiteOwner(cfg.AdminUserID))
+	admin.GET("/access", func(c *gin.Context) {
+		httpx.OK(c, gin.H{"allowed": true})
+	})
+	appearance := siteappearance.New(db)
+	jsonAPI.GET("/site/appearance", appearance.Get)
+	admin.PUT("/appearance", appearance.Set)
+	admin.GET("/release-notifications", appearance.GetReleaseNotifications)
+	admin.PUT("/release-notifications", appearance.SetReleaseNotifications)
+	admin.POST("/release-notifications/:id/decision", appearance.DecideReleaseNotification)
 	push.New(db, cfg.Push, messageCipher).RegisterRoutes(authed)
 	family := authed.Group("/families/:familyID", families.RequireMember(db), subsService.RequireHomeAccess())
 

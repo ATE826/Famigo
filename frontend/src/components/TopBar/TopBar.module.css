@@ -5,8 +5,8 @@
 @media (min-width: 1024px) {
   .bar {
     flex: none;
-    height: 72px;
-    padding: 0 40px;
+    height: calc(72px + var(--app-garland-inset, 0px));
+    padding: var(--app-garland-inset, 0px) 40px 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -16,6 +16,7 @@
 
 .home {
   margin-right: auto;
+  min-width: 0;
   height: 36px;
   padding: 0 14px;
   display: flex;
@@ -29,8 +30,19 @@
   text-decoration: none;
 }
 
+.home svg {
+  flex: none;
+}
+
+.home span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .bell {
   position: relative;
+  flex: none;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);

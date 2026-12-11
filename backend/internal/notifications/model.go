@@ -18,19 +18,22 @@ const (
 
 // Notification — что разослать.
 type Notification struct {
-	Type  string
-	Title string
-	Body  string
-	Link  string
+	ChatMessageID *uuid.UUID
+	Type          string
+	Title         string
+	Body          string
+	Link          string
 }
 
 type Item struct {
-	ID        uuid.UUID  `json:"id"`
-	FamilyID  *uuid.UUID `json:"familyId"`
-	Type      string     `json:"type"`
-	Title     string     `json:"title"`
-	Body      *string    `json:"body"`
-	Link      *string    `json:"link"`
-	ReadAt    *time.Time `json:"readAt"`
-	CreatedAt time.Time  `json:"createdAt"`
+	ChatMessageID *uuid.UUID `json:"-"`
+	PreviewKind   string     `json:"previewKind,omitempty"`
+	ID            uuid.UUID  `json:"id"`
+	FamilyID      *uuid.UUID `json:"familyId"`
+	Type          string     `json:"type"`
+	Title         string     `json:"title"`
+	Body          *string    `json:"body"`
+	Link          *string    `json:"link"`
+	ReadAt        *time.Time `json:"readAt"`
+	CreatedAt     time.Time  `json:"createdAt"`
 }
