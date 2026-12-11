@@ -24,7 +24,6 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"os"
-	"regexp"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -236,27 +235,7 @@ func TestAPIIntegration(t *testing.T) {
 		})
 	}))
 	defer fakeAI.Close()
-	fakeMail := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var body struct {
-			To   []string `json:"to"`
-			Text string   `json:"text"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Error(err)
-			w.WriteHeader(400)
-			return
-		}
-		code := regexp.MustCompile(`\b[0-9]{6}\b`).FindString(body.Text)
-		if len(body.To) != 1 || code == "" {
-			t.Error("invalid email payload")
-			w.WriteHeader(400)
-			return
-		}
-		testEmails.Store(body.To[0], code)
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"id":"fake-email"}`))
-	}))
-	defer fakeMail.Close()
+	fakeMail := newTestMailbox(t)
 
 	cfg := config.Config{
 		Mail:            mail.Config{APIKey: "test-only", From: "test@example.com", BaseURL: fakeMail.URL},
