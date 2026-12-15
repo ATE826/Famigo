@@ -20,7 +20,11 @@ type Service struct {
 }
 
 func NewService(db *gorm.DB, notify *notifications.Service) *Service {
-	return &Service{db: db, notify: notify}
+	service := &Service{
+		db:     db,
+		notify: notify,
+	}
+	return service
 }
 
 var (
@@ -28,95 +32,118 @@ var (
 	errHomeNotFound = httpx.NotFound("Дом не найден")
 )
 
-// monthRange — начало месяца и начало следующего: [from, to).
+// monthRange возвращает границы выбранного месяца.
 func monthRange(month time.Time) (time.Time, time.Time) {
-	from := time.Date(month.Year(), month.Month(), 1, 0, 0, 0, 0, time.UTC)
-	return from, from.AddDate(0, 1, 0)
+	start := time.Date(month.Year(), month.Month(), 1, 0, 0, 0, 0, time.UTC)
+	end := start.AddDate(0, 1, 0)
+	return start, end
 }
 
-// List — операции с начала месяца fromMonth по конец месяца toMonth.
+// List возвращает финансовые операции за указанный период.
 func (s *Service) List(ctx context.Context, familyID uuid.UUID, fromMonth, toMonth time.Time, limit int) ([]Transaction, error) {
+	db := s.db.WithContext(ctx)
+
 	from, _ := monthRange(fromMonth)
 	_, to := monthRange(toMonth)
-	return list(s.db.WithContext(ctx), familyID, from, to, limit)
+
+	return list(db, familyID, from, to, limit)
 }
 
 func (s *Service) Summary(ctx context.Context, familyID uuid.UUID, month time.Time) (Summary, error) {
 	from, to := monthRange(month)
-	sum, err := summary(s.db.WithContext(ctx), familyID, from, to)
-	sum.Month = from.Format("2006-01")
-	if sum.Categories == nil {
-		sum.Categories = []CategoryTotal{}
+
+	result, err := summary(s.db.WithContext(ctx), familyID, from, to)
+	result.Month = from.Format("2006-01")
+
+	if result.Categories == nil {
+		result.Categories = []CategoryTotal{}
 	}
-	return sum, err
+
+	return result, err
 }
 
-// Add сохраняет операцию и в той же транзакции уведомляет остальных участников:
-// либо сохранится и то и другое, либо ничего.
+// Add добавляет финансовую операцию и уведомляет остальных участников семьи
+// в рамках одной транзакции.
 func (s *Service) Add(ctx context.Context, familyID, userID uuid.UUID, in transactionInput) (Transaction, error) {
-	var t Transaction
+	var transaction Transaction
+
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if in.HomeID != nil {
-			ok, err := homeInFamily(tx, familyID, *in.HomeID)
+			exists, err := homeInFamily(tx, familyID, *in.HomeID)
 			if err != nil {
 				return err
 			}
-			if !ok {
+			if !exists {
 				return errHomeNotFound
 			}
 		}
-		var err error
-		t, err = insert(tx, familyID, userID, in)
+
+		created, err := insert(tx, familyID, userID, in)
 		if database.IsForeignKeyViolation(err) {
-			return errHomeNotFound // дом удалили, пока шёл запрос
+			return errHomeNotFound
 		}
 		if err != nil {
 			return err
 		}
-		kind := "расход"
+		transaction = created
+
+		operationType := "расход"
 		if in.Type == "income" {
-			kind = "доход"
+			operationType = "доход"
 		}
-		return s.notify.NotifyFamily(tx, familyID, []uuid.UUID{userID}, notifications.Notification{
+
+		notification := notifications.Notification{
 			Type:  notifications.TypeBudget,
-			Title: "Новый " + kind,
+			Title: "Новый " + operationType,
 			Body:  fmt.Sprintf("%s ₽", formatRubles(in.Amount)),
 			Link:  "/budget/history",
-		})
+		}
+
+		return s.notify.NotifyFamily(tx, familyID, []uuid.UUID{userID}, notification)
 	})
-	return t, err
+
+	return transaction, err
 }
 
-// Delete: свою операцию может удалить автор, любую — владелец и администраторы.
+// Delete позволяет автору удалить свою операцию,
+// а владельцу или администратору — любую операцию семьи.
 func (s *Service) Delete(ctx context.Context, familyID, userID uuid.UUID, role string, id uuid.UUID) error {
 	db := s.db.WithContext(ctx)
-	author, err := authorOf(db, familyID, id)
+
+	authorID, err := authorOf(db, familyID, id)
 	if database.IsNotFound(err) {
 		return errNotFound
 	}
 	if err != nil {
 		return err
 	}
-	isAuthor := author != nil && *author == userID
+
+	isAuthor := authorID != nil && *authorID == userID
 	if !isAuthor && !families.CanManage(role) {
 		return httpx.Forbidden("Удалить чужую операцию могут только владелец и администраторы")
 	}
+
 	return remove(db, familyID, id)
 }
 
-// formatRubles: 550050 копеек → «5 500,50».
+// formatRubles преобразует сумму из копеек в строку с рублями.
 func formatRubles(kopecks int64) string {
-	rubles, rest := kopecks/100, kopecks%100
+	rubles := kopecks / 100
+	kopecksRest := kopecks % 100
+
 	digits := fmt.Sprint(rubles)
-	var out []byte
-	for i := range digits {
-		if i > 0 && (len(digits)-i)%3 == 0 {
-			out = append(out, ' ')
+	var formatted []byte
+
+	for index := range digits {
+		if index > 0 && (len(digits)-index)%3 == 0 {
+			formatted = append(formatted, ' ')
 		}
-		out = append(out, digits[i])
+		formatted = append(formatted, digits[index])
 	}
-	if rest != 0 {
-		return fmt.Sprintf("%s,%02d", out, rest)
+
+	if kopecksRest > 0 {
+		return fmt.Sprintf("%s,%02d", formatted, kopecksRest)
 	}
-	return string(out)
+
+	return string(formatted)
 }
